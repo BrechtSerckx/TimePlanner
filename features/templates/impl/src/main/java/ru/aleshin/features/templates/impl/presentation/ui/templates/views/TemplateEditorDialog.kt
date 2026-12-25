@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.templates.impl.presentation.ui.templates.views
 
+import ru.aleshin.features.templates.impl.presentation.models.isRepeatEnabledAfterEdit
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -84,6 +85,8 @@ internal fun TemplateEditorDialog(
 
     var priority by remember { mutableStateOf(model?.priority ?: TaskPriority.STANDARD) }
 
+    var repeatTimes by remember { mutableStateOf(model?.repeatTimes ?: emptyList()) }
+
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = modifier.width(328.dp).wrapContentHeight(),
@@ -123,6 +126,11 @@ internal fun TemplateEditorDialog(
                         icon = TemplatesThemeRes.icons.endTime,
                         onTimeChange = { endMillis = it.time },
                     )
+                    TemplateEditorRepeatChooser(
+                        repeatTimes = repeatTimes,
+                        onAddRepeat = { repeatTimes = repeatTimes + it },
+                        onDeleteRepeat = { repeatTimes = repeatTimes - it },
+                    )
                     TemplateEditorNotificationChooser(
                         isEnableNotification = isEnableNotification,
                         onNotificationEnabledChange = { isEnableNotification = it },
@@ -157,8 +165,8 @@ internal fun TemplateEditorDialog(
                             isEnableNotification = isEnableNotification,
                             isConsiderInStatistics = isConsiderInStatistics,
                             priority = priority,
-                            repeatEnabled = model?.repeatEnabled ?: false,
-                            repeatTimes = model?.repeatTimes ?: emptyList(),
+                            repeatEnabled = isRepeatEnabledAfterEdit(model, repeatTimes),
+                            repeatTimes = repeatTimes,
                         )
                         onConfirm(template)
                     },

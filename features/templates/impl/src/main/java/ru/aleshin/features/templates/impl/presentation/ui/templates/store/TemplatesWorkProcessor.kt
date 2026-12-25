@@ -109,7 +109,13 @@ internal interface TemplatesWorkProcessor :
                 onLeftAction = { emit(EffectResult(TemplatesEffect.ShowError(it))) },
                 onRightAction = {
                     val newTemplate = newTemplate.mapToDomain()
-                    if (oldTemplate.repeatEnabled || newTemplate.repeatEnabled) {
+                    if (oldDomainModel.repeatTimes.isEmpty() && newTemplate.repeatTimes.isNotEmpty()) {
+                        // Only add: updating would delete tasks made from this template by hand.
+                        repeatTaskInteractor.addRepeatsTemplate(newTemplate, newTemplate.repeatTimes).handle(
+                            onLeftAction = { emit(EffectResult(TemplatesEffect.ShowError(it))) },
+                            onRightAction = { updateNotifications(oldDomainModel, newTemplate) }
+                        )
+                    } else if (oldTemplate.repeatEnabled || newTemplate.repeatEnabled) {
                         repeatTaskInteractor.updateRepeatTemplate(
                             oldTemplate = oldDomainModel,
                             template = newTemplate,
