@@ -240,6 +240,9 @@ private fun SettingsPrimarySections(
             onUpdateAutoUnlinkTemplates = { enabled ->
                 onEvent(SettingsEvent.ChangedAutoUnlinkTemplates(enabled))
             },
+            categories = state.categories,
+            oneOffHome = state.oneOffHome,
+            onChangeOneOffHome = { onEvent(SettingsEvent.ChangedOneOffHome(it)) },
         )
     }
 }

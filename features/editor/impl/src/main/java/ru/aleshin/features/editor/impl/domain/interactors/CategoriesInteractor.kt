@@ -15,6 +15,9 @@
  */
 package ru.aleshin.features.editor.impl.domain.interactors
 
+import ru.aleshin.core.domain.repository.OneOffHomeRepository
+import ru.aleshin.core.domain.entities.categories.OneOffHome
+import ru.aleshin.core.domain.entities.categories.MainCategory
 import kotlinx.coroutines.flow.map
 import ru.aleshin.core.domain.entities.categories.MainCategoryDetails
 import ru.aleshin.core.domain.entities.categories.SubCategory
@@ -32,11 +35,15 @@ import javax.inject.Inject
 internal interface CategoriesInteractor {
 
     suspend fun fetchCategories(): FlowDomainResult<EditorFailures, List<MainCategoryDetails>>
-    suspend fun addSubCategory(subCategory: SubCategory): DomainResult<EditorFailures, Unit>
+    suspend fun addMainCategory(category: MainCategory): DomainResult<EditorFailures, Long>
+    suspend fun addSubCategory(subCategory: SubCategory): DomainResult<EditorFailures, Long>
+    suspend fun fetchOneOffHome(): FlowDomainResult<EditorFailures, OneOffHome?>
+    suspend fun updateOneOffHome(home: OneOffHome): DomainResult<EditorFailures, Unit>
 
     class Base @Inject constructor(
         private val mainCategoryRepository: MainCategoryRepository,
         private val subCategoryRepository: SubCategoryRepository,
+        private val oneOffHomeRepository: OneOffHomeRepository,
         private val eitherWrapper: EditorEitherWrapper,
     ) : CategoriesInteractor {
 
@@ -46,8 +53,20 @@ internal interface CategoriesInteractor {
             }
         }
 
+        override suspend fun addMainCategory(category: MainCategory) = eitherWrapper.wrap {
+            mainCategoryRepository.addOrUpdateCategory(category)
+        }
+
         override suspend fun addSubCategory(subCategory: SubCategory) = eitherWrapper.wrap {
-            subCategoryRepository.addOrUpdateSubCategories(listOf(subCategory))
+            subCategoryRepository.addOrUpdateSubCategory(subCategory)
+        }
+
+        override suspend fun fetchOneOffHome() = eitherWrapper.wrapFlow {
+            oneOffHomeRepository.fetchHome()
+        }
+
+        override suspend fun updateOneOffHome(home: OneOffHome) = eitherWrapper.wrap {
+            oneOffHomeRepository.updateHome(home)
         }
     }
 }

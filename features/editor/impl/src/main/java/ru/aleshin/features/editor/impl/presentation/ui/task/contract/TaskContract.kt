@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.editor.impl.presentation.ui.task.contract
 
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
 import kotlinx.serialization.Serializable
 import ru.aleshin.core.presentation.models.categories.MainCategoryDetailsUi
 import ru.aleshin.core.presentation.models.categories.MainCategoryUi
@@ -44,6 +45,7 @@ import java.util.Date
 internal data class TaskState(
     val editModel: TimeTaskEditUi? = null,
     val categories: List<MainCategoryDetailsUi> = emptyList(),
+    val oneOffHome: OneOffHomeUi? = null,
     val templates: List<TemplateUi>? = null,
     val undefinedTasks: List<UndefinedTaskUi>? = null,
     val durationPresets: List<Long>? = null,
@@ -68,7 +70,15 @@ internal sealed class TaskEvent : StoreEvent {
     data class ChangeParameters(val parameters: TimeTaskEditParametersUi) : TaskEvent()
     data class UpdateDurationPresets(val presets: List<Long>) : TaskEvent()
     data object PressAddCategory : TaskEvent()
-    data class AddSubCategory(val name: String) : TaskEvent()
+    data class CreateCategory(val name: String) : TaskEvent()
+    data class CreateSubCategory(val name: String, val category: MainCategoryUi) : TaskEvent()
+    data class ApplyOneOff(
+        val text: String,
+        val category: MainCategoryUi,
+        val subCategory: SubCategoryUi?,
+        val rememberHome: Boolean,
+    ) : TaskEvent()
+    data class CreateOneOffHome(val text: String, val name: String) : TaskEvent()
     data class NavigateToCategoryEditor(val category: MainCategoryUi) : TaskEvent()
     data class NavigateToSubCategoryEditor(val category: SubCategoryUi) : TaskEvent()
     data object PressDeleteButton : TaskEvent()
@@ -86,6 +96,12 @@ internal sealed class TaskEffect : StoreEffect {
 internal sealed class TaskAction : StoreAction {
     data class UpdateEditModel(val editModel: TimeTaskEditUi?) : TaskAction()
     data class UpdateCategories(val categories: List<MainCategoryDetailsUi>) : TaskAction()
+    data class UpdateOneOffHome(val home: OneOffHomeUi?) : TaskAction()
+    data class SelectCategories(
+        val category: MainCategoryUi,
+        val subCategory: SubCategoryUi?,
+        val note: String? = null,
+    ) : TaskAction()
     data class UpdateUndefinedTasks(val tasks: List<UndefinedTaskUi>) : TaskAction()
     data class UpdateTemplates(val templates: List<TemplateUi>) : TaskAction()
     data class UpdateDurationPresets(val presets: List<Long>) : TaskAction()

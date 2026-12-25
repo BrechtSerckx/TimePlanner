@@ -16,6 +16,7 @@
 package ru.aleshin.features.settings.impl.di
 
 import ru.aleshin.core.domain.repository.TemplateLinkRepository
+import ru.aleshin.core.domain.repository.OneOffHomeRepository
 import android.content.Context
 import ru.aleshin.core.domain.repository.GoalHistoryRepository
 import ru.aleshin.core.domain.repository.GoalRepository
@@ -44,6 +45,7 @@ public interface SettingsFeatureDependencies : BaseFeatureDependencies {
     public val templateLinkRepository: TemplateLinkRepository
     public val mainCategoryRepository: MainCategoryRepository
     public val subCategoryRepository: SubCategoryRepository
+    public val oneOffHomeRepository: OneOffHomeRepository
     public val templatesRepository: TemplatesRepository
     public val undefinedTaskRepository: UndefinedTaskRepository
     public val scheduleRepository: ScheduleRepository

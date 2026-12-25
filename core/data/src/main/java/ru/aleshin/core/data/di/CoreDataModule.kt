@@ -17,6 +17,8 @@ package ru.aleshin.core.data.di
 
 import ru.aleshin.core.domain.repository.TemplateLinkRepository
 import ru.aleshin.core.data.repository.TemplateLinkRepositoryImpl
+import ru.aleshin.core.domain.repository.OneOffHomeRepository
+import ru.aleshin.core.data.repository.OneOffHomeRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import ru.aleshin.core.data.repository.GoalHistoryRepositoryImpl
@@ -92,4 +94,8 @@ interface CoreDataModule {
     @Binds
     @Singleton
     fun bindCategoriesRepository(repository: MainCategoryRepositoryImpl): MainCategoryRepository
+
+    @Binds
+    @Singleton
+    fun bindOneOffHomeRepository(repository: OneOffHomeRepositoryImpl): OneOffHomeRepository
 }

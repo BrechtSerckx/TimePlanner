@@ -15,6 +15,8 @@
  */
 package ru.aleshin.features.editor.impl.presentation.ui.task.views.sections
 
+import ru.aleshin.features.editor.impl.presentation.ui.task.views.CategoryComboChooser
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -46,8 +48,6 @@ import ru.aleshin.core.presentation.models.categories.MainCategoryUi
 import ru.aleshin.core.presentation.models.categories.SubCategoryUi
 import ru.aleshin.core.utils.functional.Constants
 import ru.aleshin.features.editor.impl.presentation.theme.EditorThemeRes
-import ru.aleshin.features.editor.impl.presentation.ui.task.views.MainCategoryChooser
-import ru.aleshin.features.editor.impl.presentation.ui.task.views.SubCategoryChooser
 import ru.aleshin.timeplanner.core.ui.views.CustomLargeTextField
 
 /**
@@ -59,6 +59,7 @@ internal fun TaskCategoriesSection(
     mainCategory: MainCategoryUi?,
     subCategory: SubCategoryUi?,
     allCategories: List<MainCategoryDetailsUi>,
+    oneOffHome: OneOffHomeUi?,
     note: String?,
     isEnabled: Boolean = true,
     isError: Boolean,
@@ -67,16 +68,12 @@ internal fun TaskCategoriesSection(
     onEditSubCategory: (SubCategoryUi) -> Unit,
     onCategoriesChange: (MainCategoryUi, SubCategoryUi?) -> Unit,
     onAddCategory: () -> Unit,
-    onAddSubCategory: (String) -> Unit,
+    onCreateCategory: (String) -> Unit,
+    onCreateSubCategory: (String, MainCategoryUi) -> Unit,
+    onOneOff: (String, MainCategoryUi, SubCategoryUi?, Boolean) -> Unit,
+    onCreateOneOffHome: (String, String) -> Unit,
     onNoteChange: (String?) -> Unit,
 ) {
-    val mainCategories = remember(allCategories) {
-        allCategories.map { details -> details.mainCategory }
-    }
-    val selectedCategoryDetails = remember(allCategories, mainCategory) {
-        allCategories.find { details -> details.mainCategory == mainCategory }
-    }
-
     Column(
         modifier = modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -85,17 +82,22 @@ internal fun TaskCategoriesSection(
             modifier = Modifier.animateContentSize(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            MainCategoryChooser(
+            CategoryComboChooser(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = isEnabled,
                 isError = isError,
-                currentCategory = mainCategory,
-                allCategories = mainCategories,
+                mainCategory = mainCategory,
+                subCategory = subCategory,
+                allCategories = allCategories,
+                oneOffHome = oneOffHome,
                 onEditCategory = onEditCategory,
-                onAddCategory = onAddCategory,
-                onChangeCategory = { category ->
-                    onCategoriesChange(category, null)
-                },
+                onEditSubCategory = onEditSubCategory,
+                onManageCategories = onAddCategory,
+                onCategoriesChange = onCategoriesChange,
+                onCreateCategory = onCreateCategory,
+                onCreateSubCategory = onCreateSubCategory,
+                onOneOff = onOneOff,
+                onCreateOneOffHome = onCreateOneOffHome,
             )
             AnimatedVisibility(visible = isError) {
                 Text(
@@ -105,20 +107,6 @@ internal fun TaskCategoriesSection(
                 )
             }
         }
-        SubCategoryChooser(
-            modifier = Modifier.fillMaxWidth(),
-            enabled = isEnabled,
-            mainCategory = mainCategory,
-            allSubCategories = selectedCategoryDetails?.subCategories.orEmpty(),
-            currentSubCategory = subCategory,
-            onAddSubCategory = onAddSubCategory,
-            onEditSubCategory = onEditSubCategory,
-            onChangeSubCategory = { category ->
-                if (mainCategory != null) {
-                    onCategoriesChange(mainCategory, category)
-                }
-            },
-        )
         if (showNote) {
             TaskNoteField(
                 note = note,

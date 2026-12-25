@@ -15,6 +15,10 @@
  */
 package ru.aleshin.features.settings.impl.presentation.ui.settings.store
 
+import ru.aleshin.features.settings.impl.domain.interactors.CategoriesInteractor
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
+import ru.aleshin.core.presentation.mappers.mapToUi
+import ru.aleshin.core.domain.entities.categories.OneOffHome
 import kotlinx.coroutines.flow.flow
 import ru.aleshin.core.utils.architecture.store.work.ActionResult
 import ru.aleshin.core.utils.architecture.store.work.EffectResult
@@ -40,6 +44,7 @@ internal interface SettingsWorkProcessor :
 
     class Base @Inject constructor(
         private val settingsInteractor: SettingsInteractor,
+        private val categoriesInteractor: CategoriesInteractor,
     ) : SettingsWorkProcessor {
 
         override suspend fun work(command: SettingsWorkCommand) = when (command) {
@@ -49,6 +54,8 @@ internal interface SettingsWorkProcessor :
             is SettingsWorkCommand.ResetSettings -> resetSettingsWork()
             is SettingsWorkCommand.LoadAutoUnlink -> loadAutoUnlinkWork()
             is SettingsWorkCommand.UpdateAutoUnlink -> updateAutoUnlinkWork(command.enabled)
+            is SettingsWorkCommand.LoadCategories -> loadCategoriesWork()
+            is SettingsWorkCommand.UpdateOneOffHome -> updateOneOffHomeWork(command.home)
         }
 
         private fun loadAllSettingsWork() = flow {
@@ -83,6 +90,26 @@ internal interface SettingsWorkProcessor :
             )
         }
 
+        private fun loadCategoriesWork() = flow {
+            categoriesInteractor.fetchCategoriesWithOneOffHome().collectAndHandle(
+                onLeftAction = { emit(EffectResult(SettingsEffect.ShowError(it))) },
+                onRightAction = { (categories, home) ->
+                    val action = SettingsAction.ChangeCategories(
+                        categories = categories.map { it.mapToUi() },
+                        oneOffHome = home?.let { OneOffHomeUi(it.mainCategoryId, it.subCategoryId) },
+                    )
+                    emit(ActionResult(action))
+                }
+            )
+        }
+
+        private fun updateOneOffHomeWork(home: OneOffHomeUi) = flow {
+            val domainHome = OneOffHome(home.mainCategoryId, home.subCategoryId)
+            categoriesInteractor.updateOneOffHome(domainHome).handle(
+                onLeftAction = { emit(EffectResult(SettingsEffect.ShowError(it))) }
+            )
+        }
+
         private fun resetSettingsWork() = flow {
             settingsInteractor.resetAllSettings().handle(
                 onLeftAction = { emit(EffectResult(SettingsEffect.ShowError(it))) }
@@ -96,6 +123,8 @@ internal sealed class SettingsWorkCommand : WorkCommand {
     data object ResetSettings : SettingsWorkCommand()
     data object LoadAutoUnlink : SettingsWorkCommand()
     data class UpdateAutoUnlink(val enabled: Boolean) : SettingsWorkCommand()
+    data object LoadCategories : SettingsWorkCommand()
+    data class UpdateOneOffHome(val home: OneOffHomeUi) : SettingsWorkCommand()
     data class UpdateThemeSettings(val settings: ThemeSettingsUi) : SettingsWorkCommand()
     data class UpdateTasksSettings(val settings: TasksSettingsUi) : SettingsWorkCommand()
 }

@@ -16,6 +16,8 @@
 package ru.aleshin.features.settings.impl.presentation.ui.settings.views.sections
 
 import androidx.compose.material3.Switch
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
+import ru.aleshin.core.presentation.models.categories.MainCategoryDetailsUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,6 +66,9 @@ internal fun InterfaceSection(
     onUpdateCalendarBehavior: (CalendarButtonBehavior) -> Unit,
     autoUnlinkTemplates: Boolean,
     onUpdateAutoUnlinkTemplates: (Boolean) -> Unit,
+    categories: List<MainCategoryDetailsUi>,
+    oneOffHome: OneOffHomeUi?,
+    onChangeOneOffHome: (OneOffHomeUi) -> Unit,
 ) {
     SettingsSection(
         modifier = modifier,
@@ -76,6 +81,11 @@ internal fun InterfaceSection(
         AutoUnlinkTemplatesChooser(
             autoUnlinkTemplates = autoUnlinkTemplates,
             onUpdateAutoUnlinkTemplates = onUpdateAutoUnlinkTemplates,
+        )
+        OneOffHomeChooser(
+            categories = categories,
+            oneOffHome = oneOffHome,
+            onChangeOneOffHome = onChangeOneOffHome,
         )
     }
 }

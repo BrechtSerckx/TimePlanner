@@ -15,6 +15,8 @@
  */
 package ru.aleshin.features.settings.impl.presentation.ui.settings.contract
 
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
+import ru.aleshin.core.presentation.models.categories.MainCategoryDetailsUi
 import android.net.Uri
 import kotlinx.serialization.Serializable
 import ru.aleshin.core.utils.architecture.component.BaseOutput
@@ -36,6 +38,8 @@ internal data class SettingsState(
     val tasksSettings: TasksSettingsUi? = null,
     val isBackupLoading: Boolean = false,
     val autoUnlinkTemplates: Boolean = false,
+    val categories: List<MainCategoryDetailsUi> = emptyList(),
+    val oneOffHome: OneOffHomeUi? = null,
 ) : StoreState
 
 internal sealed class SettingsEvent : StoreEvent {
@@ -49,6 +53,7 @@ internal sealed class SettingsEvent : StoreEvent {
     data class ChangedThemeSettings(val themeSettings: ThemeSettingsUi) : SettingsEvent()
     data class ChangedTasksSettings(val tasksSettings: TasksSettingsUi) : SettingsEvent()
     data class ChangedAutoUnlinkTemplates(val enabled: Boolean) : SettingsEvent()
+    data class ChangedOneOffHome(val home: OneOffHomeUi) : SettingsEvent()
 }
 
 internal sealed class SettingsEffect : StoreEffect {
@@ -59,6 +64,10 @@ internal sealed class SettingsAction : StoreAction {
     data class ShowLoadingBackup(val isLoading: Boolean) : SettingsAction()
     data class ChangeAllSettings(val settings: SettingsDetailsUi) : SettingsAction()
     data class ChangeAutoUnlinkTemplates(val enabled: Boolean) : SettingsAction()
+    data class ChangeCategories(
+        val categories: List<MainCategoryDetailsUi>,
+        val oneOffHome: OneOffHomeUi?,
+    ) : SettingsAction()
 }
 
 internal sealed class SettingsOutput : BaseOutput {
