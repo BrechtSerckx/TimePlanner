@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.templates.impl.presentation.ui.templates.contract
 
+import ru.aleshin.features.templates.impl.presentation.models.TemplatesViewTypeUi
 import kotlinx.serialization.Serializable
 import ru.aleshin.core.domain.entities.template.RepeatTime
 import ru.aleshin.core.presentation.models.categories.MainCategoryDetailsUi
@@ -39,6 +40,7 @@ internal data class TemplatesState(
     val sortedType: TemplatesSortedType = TemplatesSortedType.DATE,
     val patternFilter: TemplatesPatternFilter = TemplatesPatternFilter.ACTIVE,
     val patternView: TemplatesPatternViewUi = TemplatesPatternViewUi.WEEK,
+    val viewType: TemplatesViewTypeUi = TemplatesViewTypeUi.BY_ACTIVITY,
 ) : StoreState
 
 internal sealed class TemplatesEvent : StoreEvent {
@@ -53,6 +55,7 @@ internal sealed class TemplatesEvent : StoreEvent {
     data class UpdatedPatternFilter(val filter: TemplatesPatternFilter) : TemplatesEvent()
     data class UpdatedPatternView(val view: TemplatesPatternViewUi) : TemplatesEvent()
     data class DeleteTemplate(val template: TemplateUi) : TemplatesEvent()
+    data class ChangedViewType(val viewType: TemplatesViewTypeUi) : TemplatesEvent()
 }
 
 internal sealed class TemplatesEffect : StoreEffect {
@@ -65,4 +68,5 @@ internal sealed class TemplatesAction : StoreAction {
     data class ChangeSortedType(val type: TemplatesSortedType) : TemplatesAction()
     data class ChangePatternFilter(val filter: TemplatesPatternFilter) : TemplatesAction()
     data class ChangePatternView(val view: TemplatesPatternViewUi) : TemplatesAction()
+    data class ChangeViewType(val viewType: TemplatesViewTypeUi) : TemplatesAction()
 }

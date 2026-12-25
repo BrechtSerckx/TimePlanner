@@ -112,6 +112,9 @@ internal class TemplatesComposeStore @Inject constructor(
                     templatesWorkProcessor.work(command).collectAndHandleWork()
                 }
             }
+            is TemplatesEvent.ChangedViewType -> {
+                sendAction(TemplatesAction.ChangeViewType(event.viewType))
+            }
             is TemplatesEvent.UpdatedPatternView -> {
                 sendAction(TemplatesAction.ChangePatternView(event.view))
             }
@@ -130,6 +133,9 @@ internal class TemplatesComposeStore @Inject constructor(
         )
         is TemplatesAction.ChangePatternFilter -> currentState.copy(
             patternFilter = action.filter,
+        )
+        is TemplatesAction.ChangeViewType -> currentState.copy(
+            viewType = action.viewType,
         )
         is TemplatesAction.ChangePatternView -> currentState.copy(
             patternView = action.view,
