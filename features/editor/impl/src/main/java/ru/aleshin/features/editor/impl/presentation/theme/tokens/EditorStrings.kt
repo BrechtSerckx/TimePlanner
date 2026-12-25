@@ -103,6 +103,16 @@ internal data class EditorStrings(
     val goalScopeError: String = "Choose the category to count",
     val goalTargetError: String = "Enter a value greater than zero",
     val goalDeadlineError: String = "Choose a deadline on or after the creation date",
+    val categoryComboTitle: String,
+    val categoryComboSearchHint: String,
+    val newCategoryFormat: String,
+    val newSubCategoryFormat: String,
+    val oneOffTitle: String,
+    val oneOffFormat: String,
+    val chooseParentFormat: String,
+    val chooseOneOffHomeTitle: String,
+    val miscCategoryName: String,
+    val manageCategoriesTitle: String,
 )
 
 internal val russianEditorString = EditorStrings(
@@ -188,6 +198,16 @@ internal val russianEditorString = EditorStrings(
     goalScopeError = "Выберите категорию для учёта",
     goalTargetError = "Введите значение больше нуля",
     goalDeadlineError = "Выберите дедлайн не раньше даты создания",
+    categoryComboTitle = "Категория / подкатегория",
+    categoryComboSearchHint = "Поиск или новое название",
+    newCategoryFormat = "Новая категория «%s»",
+    newSubCategoryFormat = "Новая подкатегория «%s» в…",
+    oneOffTitle = "Разовое дело",
+    oneOffFormat = "Разовое дело «%s»",
+    chooseParentFormat = "Добавить «%s» в…",
+    chooseOneOffHomeTitle = "Куда записывать разовые дела?",
+    miscCategoryName = "Разное",
+    manageCategoriesTitle = "Управление категориями",
 )
 
 internal val englishEditorString = EditorStrings(
@@ -252,6 +272,16 @@ internal val englishEditorString = EditorStrings(
     addCategoryTitle = "Add",
     nameCategoryTitle = "Name",
     restoreDefaultCategories = "Restore default categories",
+    categoryComboTitle = "Category / subcategory",
+    categoryComboSearchHint = "Search or type a new name",
+    newCategoryFormat = "New category “%s”",
+    newSubCategoryFormat = "New subcategory “%s” in…",
+    oneOffTitle = "One-off activity",
+    oneOffFormat = "One-off activity “%s”",
+    chooseParentFormat = "Add “%s” under…",
+    chooseOneOffHomeTitle = "Where should one-off activities go?",
+    miscCategoryName = "Misc",
+    manageCategoriesTitle = "Manage categories",
 )
 
 internal val persianEditorString = EditorStrings(
@@ -336,6 +366,16 @@ internal val persianEditorString = EditorStrings(
     goalTitleError = "نام هدف را وارد کنید",
     goalScopeError = "دسته موردنظر را انتخاب کنید",
     goalTargetError = "مقداری بزرگ‌تر از صفر وارد کنید",
+    categoryComboTitle = "دسته / زیرمجموعه",
+    categoryComboSearchHint = "جستجو یا نام جدید",
+    newCategoryFormat = "دسته جدید «%s»",
+    newSubCategoryFormat = "زیرمجموعه جدید «%s» در…",
+    oneOffTitle = "فعالیت موردی",
+    oneOffFormat = "فعالیت موردی «%s»",
+    chooseParentFormat = "افزودن «%s» به…",
+    chooseOneOffHomeTitle = "فعالیت‌های موردی کجا ثبت شوند؟",
+    miscCategoryName = "متفرقه",
+    manageCategoriesTitle = "مدیریت دسته‌ها",
 )
 
 internal val germanEditorString = EditorStrings(
@@ -420,6 +460,16 @@ internal val germanEditorString = EditorStrings(
     goalTitleError = "Gib einen Zielnamen ein",
     goalScopeError = "Wähle die zu zählende Kategorie",
     goalTargetError = "Gib einen Wert größer als null ein",
+    categoryComboTitle = "Kategorie / Unterkategorie",
+    categoryComboSearchHint = "Suchen oder neuen Namen eingeben",
+    newCategoryFormat = "Neue Kategorie „%s“",
+    newSubCategoryFormat = "Neue Unterkategorie „%s“ in…",
+    oneOffTitle = "Einmalige Aktivität",
+    oneOffFormat = "Einmalige Aktivität „%s“",
+    chooseParentFormat = "„%s“ hinzufügen zu…",
+    chooseOneOffHomeTitle = "Wohin sollen einmalige Aktivitäten?",
+    miscCategoryName = "Sonstiges",
+    manageCategoriesTitle = "Kategorien verwalten",
 )
 
 internal val spanishEditorString = EditorStrings(
@@ -504,6 +554,16 @@ internal val spanishEditorString = EditorStrings(
     goalTitleError = "Introduce el nombre del objetivo",
     goalScopeError = "Elige la categoría que se contará",
     goalTargetError = "Introduce un valor mayor que cero",
+    categoryComboTitle = "Categoría / subcategoría",
+    categoryComboSearchHint = "Busca o escribe un nombre nuevo",
+    newCategoryFormat = "Nueva categoría «%s»",
+    newSubCategoryFormat = "Nueva subcategoría «%s» en…",
+    oneOffTitle = "Actividad puntual",
+    oneOffFormat = "Actividad puntual «%s»",
+    chooseParentFormat = "Añadir «%s» en…",
+    chooseOneOffHomeTitle = "¿Dónde guardar las actividades puntuales?",
+    miscCategoryName = "Varios",
+    manageCategoriesTitle = "Gestionar categorías",
 )
 
 internal val frenchEditorString = EditorStrings(
@@ -588,6 +648,16 @@ internal val frenchEditorString = EditorStrings(
     goalTitleError = "Saisissez un nom d’objectif",
     goalScopeError = "Choisissez la catégorie à comptabiliser",
     goalTargetError = "Saisissez une valeur supérieure à zéro",
+    categoryComboTitle = "Catégorie / sous-catégorie",
+    categoryComboSearchHint = "Rechercher ou saisir un nouveau nom",
+    newCategoryFormat = "Nouvelle catégorie « %s »",
+    newSubCategoryFormat = "Nouvelle sous-catégorie « %s » dans…",
+    oneOffTitle = "Activité ponctuelle",
+    oneOffFormat = "Activité ponctuelle « %s »",
+    chooseParentFormat = "Ajouter « %s » dans…",
+    chooseOneOffHomeTitle = "Où ranger les activités ponctuelles ?",
+    miscCategoryName = "Divers",
+    manageCategoriesTitle = "Gérer les catégories",
 )
 
 internal val brazilianPortugueseEditorString = EditorStrings(
@@ -672,6 +742,16 @@ internal val brazilianPortugueseEditorString = EditorStrings(
     goalTitleError = "Digite o nome da meta",
     goalScopeError = "Escolha a categoria a contabilizar",
     goalTargetError = "Digite um valor maior que zero",
+    categoryComboTitle = "Categoria / subcategoria",
+    categoryComboSearchHint = "Pesquise ou digite um novo nome",
+    newCategoryFormat = "Nova categoria “%s”",
+    newSubCategoryFormat = "Nova subcategoria “%s” em…",
+    oneOffTitle = "Atividade avulsa",
+    oneOffFormat = "Atividade avulsa “%s”",
+    chooseParentFormat = "Adicionar “%s” em…",
+    chooseOneOffHomeTitle = "Onde guardar atividades avulsas?",
+    miscCategoryName = "Diversos",
+    manageCategoriesTitle = "Gerenciar categorias",
 )
 
 internal val turkishEditorString = EditorStrings(
@@ -756,6 +836,16 @@ internal val turkishEditorString = EditorStrings(
     goalTitleError = "Hedef adını girin",
     goalScopeError = "Hesaba katılacak kategoriyi seçin",
     goalTargetError = "Sıfırdan büyük bir değer girin",
+    categoryComboTitle = "Kategori / alt kategori",
+    categoryComboSearchHint = "Ara veya yeni bir ad yaz",
+    newCategoryFormat = "Yeni kategori “%s”",
+    newSubCategoryFormat = "Yeni alt kategori “%s”…",
+    oneOffTitle = "Tek seferlik etkinlik",
+    oneOffFormat = "Tek seferlik etkinlik “%s”",
+    chooseParentFormat = "“%s” şuraya ekle…",
+    chooseOneOffHomeTitle = "Tek seferlik etkinlikler nereye kaydedilsin?",
+    miscCategoryName = "Diğer",
+    manageCategoriesTitle = "Kategorileri yönet",
 )
 
 internal val vietnameseEditorString = EditorStrings(
@@ -840,6 +930,16 @@ internal val vietnameseEditorString = EditorStrings(
     goalTitleError = "Nhập tên mục tiêu",
     goalScopeError = "Chọn danh mục cần tính",
     goalTargetError = "Nhập giá trị lớn hơn không",
+    categoryComboTitle = "Danh mục / danh mục con",
+    categoryComboSearchHint = "Tìm hoặc nhập tên mới",
+    newCategoryFormat = "Danh mục mới “%s”",
+    newSubCategoryFormat = "Danh mục con mới “%s” trong…",
+    oneOffTitle = "Hoạt động một lần",
+    oneOffFormat = "Hoạt động một lần “%s”",
+    chooseParentFormat = "Thêm “%s” vào…",
+    chooseOneOffHomeTitle = "Lưu hoạt động một lần vào đâu?",
+    miscCategoryName = "Khác",
+    manageCategoriesTitle = "Quản lý danh mục",
 )
 
 internal val polishEditorString = EditorStrings(
@@ -924,6 +1024,16 @@ internal val polishEditorString = EditorStrings(
     goalTitleError = "Wpisz nazwę celu",
     goalScopeError = "Wybierz kategorię do uwzględnienia",
     goalTargetError = "Wpisz wartość większą od zera",
+    categoryComboTitle = "Kategoria / podkategoria",
+    categoryComboSearchHint = "Szukaj lub wpisz nową nazwę",
+    newCategoryFormat = "Nowa kategoria „%s”",
+    newSubCategoryFormat = "Nowa podkategoria „%s” w…",
+    oneOffTitle = "Jednorazowa czynność",
+    oneOffFormat = "Jednorazowa czynność „%s”",
+    chooseParentFormat = "Dodaj „%s” w…",
+    chooseOneOffHomeTitle = "Gdzie zapisywać jednorazowe czynności?",
+    miscCategoryName = "Różne",
+    manageCategoriesTitle = "Zarządzaj kategoriami",
 )
 
 internal val italianEditorString = EditorStrings(
@@ -1008,6 +1118,16 @@ internal val italianEditorString = EditorStrings(
     goalTitleError = "Inserisci il nome dell’obiettivo",
     goalScopeError = "Scegli la categoria da conteggiare",
     goalTargetError = "Inserisci un valore maggiore di zero",
+    categoryComboTitle = "Categoria / sottocategoria",
+    categoryComboSearchHint = "Cerca o scrivi un nuovo nome",
+    newCategoryFormat = "Nuova categoria “%s”",
+    newSubCategoryFormat = "Nuova sottocategoria “%s” in…",
+    oneOffTitle = "Attività occasionale",
+    oneOffFormat = "Attività occasionale “%s”",
+    chooseParentFormat = "Aggiungi “%s” in…",
+    chooseOneOffHomeTitle = "Dove salvare le attività occasionali?",
+    miscCategoryName = "Varie",
+    manageCategoriesTitle = "Gestisci categorie",
 )
 
 internal val chineseEditorString = EditorStrings(
@@ -1091,6 +1211,16 @@ internal val chineseEditorString = EditorStrings(
     goalTitleError = "请输入目标名称",
     goalScopeError = "请选择要统计的分类",
     goalTargetError = "请输入大于零的值",
+    categoryComboTitle = "分类 / 子分类",
+    categoryComboSearchHint = "搜索或输入新名称",
+    newCategoryFormat = "新建分类“%s”",
+    newSubCategoryFormat = "新建子分类“%s”于…",
+    oneOffTitle = "临时活动",
+    oneOffFormat = "临时活动“%s”",
+    chooseParentFormat = "将“%s”添加到…",
+    chooseOneOffHomeTitle = "临时活动归到哪里？",
+    miscCategoryName = "杂项",
+    manageCategoriesTitle = "管理分类",
 )
 
 internal val LocalEditorStrings = staticCompositionLocalOf<EditorStrings> {

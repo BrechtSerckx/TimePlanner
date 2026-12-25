@@ -15,6 +15,9 @@
  */
 package ru.aleshin.features.editor.impl.presentation.ui.task.store
 
+import ru.aleshin.core.utils.functional.Constants
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
+import ru.aleshin.core.domain.entities.categories.OneOffHome
 import kotlinx.coroutines.flow.flow
 import ru.aleshin.core.presentation.mappers.mapToDomain
 import ru.aleshin.core.presentation.mappers.mapToUi
@@ -62,7 +65,11 @@ internal interface EditorWorkProcessor :
             is EditorWorkCommand.LoadTemplates -> loadTemplatesWork()
             is EditorWorkCommand.LoadUndefinedTasks -> loadUndefinedTasksWork()
             is EditorWorkCommand.UpdateDurationPresets -> updateDurationPresetsWork(command.presets)
-            is EditorWorkCommand.AddSubCategory -> addSubCategoryWork(command.name, command.mainCategory)
+            is EditorWorkCommand.LoadOneOffHome -> loadOneOffHomeWork()
+            is EditorWorkCommand.CreateCategory -> createCategoryWork(command.name)
+            is EditorWorkCommand.CreateSubCategory -> createSubCategoryWork(command.name, command.category)
+            is EditorWorkCommand.ApplyOneOff -> applyOneOffWork(command)
+            is EditorWorkCommand.CreateOneOffHome -> createOneOffHomeWork(command.text, command.name)
             is EditorWorkCommand.AddTemplate -> addTemplateWork(command.editModel)
             is EditorWorkCommand.UnlinkTemplate -> unlinkTemplateWork(command.editModel)
             is EditorWorkCommand.ApplyTemplate -> applyTemplateWork(command.template, command.model)
@@ -119,13 +126,69 @@ internal interface EditorWorkProcessor :
             )
         }
 
-        private fun addSubCategoryWork(name: String, mainCategory: MainCategoryUi) = flow {
-            val subCategory = SubCategoryUi(id = 0, name = name, mainCategoryId = mainCategory.id)
-
-            categoriesInteractor.addSubCategory(subCategory.mapToDomain()).handle(
-                onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) }
+        private fun loadOneOffHomeWork() = flow {
+            categoriesInteractor.fetchOneOffHome().collectAndHandle(
+                onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) },
+                onRightAction = { home ->
+                    val homeUi = home?.let { OneOffHomeUi(it.mainCategoryId, it.subCategoryId) }
+                    emit(ActionResult(TaskAction.UpdateOneOffHome(homeUi)))
+                }
             )
         }
+
+        private fun createCategoryWork(name: String) = flow {
+            val category = MainCategoryUi(customName = name, defaultType = null)
+
+            categoriesInteractor.addMainCategory(category.mapToDomain()).handle(
+                onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) },
+                onRightAction = { id ->
+                    emit(ActionResult(TaskAction.SelectCategories(category.copy(id = id), null)))
+                }
+            )
+        }
+
+        private fun createSubCategoryWork(name: String, category: MainCategoryUi) = flow {
+            val subCategory = SubCategoryUi(id = 0, name = name, mainCategoryId = category.id)
+
+            categoriesInteractor.addSubCategory(subCategory.mapToDomain()).handle(
+                onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) },
+                onRightAction = { id ->
+                    emit(ActionResult(TaskAction.SelectCategories(category, subCategory.copy(id = id))))
+                }
+            )
+        }
+
+        private fun applyOneOffWork(command: EditorWorkCommand.ApplyOneOff) = flow {
+            if (command.rememberHome) {
+                val home = OneOffHome(command.category.id, command.subCategory?.id)
+                categoriesInteractor.updateOneOffHome(home).handle(
+                    onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) }
+                )
+            }
+            val action = TaskAction.SelectCategories(
+                category = command.category,
+                subCategory = command.subCategory,
+                note = command.text.toNote(),
+            )
+            emit(ActionResult(action))
+        }
+
+        private fun createOneOffHomeWork(text: String, name: String) = flow {
+            val category = MainCategoryUi(customName = name, defaultType = null)
+
+            categoriesInteractor.addMainCategory(category.mapToDomain()).handle(
+                onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) },
+                onRightAction = { id ->
+                    categoriesInteractor.updateOneOffHome(OneOffHome(id)).handle(
+                        onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) }
+                    )
+                    val created = category.copy(id = id)
+                    emit(ActionResult(TaskAction.SelectCategories(created, null, text.toNote())))
+                }
+            )
+        }
+
+        private fun String.toNote() = trim().take(Constants.Text.MAX_NOTE_LENGTH).ifEmpty { null }
 
         private fun addTemplateWork(editModel: TimeTaskEditUi) = flow {
             val template = editModel.convertToTemplate().mapToDomain()
@@ -174,7 +237,16 @@ internal sealed class EditorWorkCommand : WorkCommand {
     data object LoadTemplates : EditorWorkCommand()
     data object LoadUndefinedTasks : EditorWorkCommand()
     data class UpdateDurationPresets(val presets: List<Long>) : EditorWorkCommand()
-    data class AddSubCategory(val name: String, val mainCategory: MainCategoryUi) : EditorWorkCommand()
+    data object LoadOneOffHome : EditorWorkCommand()
+    data class CreateCategory(val name: String) : EditorWorkCommand()
+    data class CreateSubCategory(val name: String, val category: MainCategoryUi) : EditorWorkCommand()
+    data class ApplyOneOff(
+        val text: String,
+        val category: MainCategoryUi,
+        val subCategory: SubCategoryUi?,
+        val rememberHome: Boolean,
+    ) : EditorWorkCommand()
+    data class CreateOneOffHome(val text: String, val name: String) : EditorWorkCommand()
     data class AddTemplate(val editModel: TimeTaskEditUi) : EditorWorkCommand()
     data class UnlinkTemplate(val editModel: TimeTaskEditUi) : EditorWorkCommand()
     data class ApplyTemplate(val template: TemplateUi, val model: TimeTaskEditUi) : EditorWorkCommand()

@@ -15,6 +15,8 @@
  */
 package ru.aleshin.features.settings.impl.presentation.ui.settings.views.sections
 
+import ru.aleshin.core.presentation.models.categories.OneOffHomeUi
+import ru.aleshin.core.presentation.models.categories.MainCategoryDetailsUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +63,9 @@ internal fun InterfaceSection(
     modifier: Modifier = Modifier,
     calendarButtonBehavior: CalendarButtonBehavior,
     onUpdateCalendarBehavior: (CalendarButtonBehavior) -> Unit,
+    categories: List<MainCategoryDetailsUi>,
+    oneOffHome: OneOffHomeUi?,
+    onChangeOneOffHome: (OneOffHomeUi) -> Unit,
 ) {
     SettingsSection(
         modifier = modifier,
@@ -69,6 +74,11 @@ internal fun InterfaceSection(
         CalendarButtonBehaviorChooser(
             calendarButtonBehavior = calendarButtonBehavior,
             onUpdateCalendarBehavior = onUpdateCalendarBehavior,
+        )
+        OneOffHomeChooser(
+            categories = categories,
+            oneOffHome = oneOffHome,
+            onChangeOneOffHome = onChangeOneOffHome,
         )
     }
 }

@@ -74,6 +74,9 @@ internal data class SettingsStrings(
     val calendarButtonBehaviorTitle: String,
     val currentDayCalendarBehavior: String,
     val selectDayCalendarBehavior: String,
+    val oneOffHomeTitle: String,
+    val oneOffHomeNotSet: String,
+    val oneOffHomeCancelTitle: String,
 )
 
 internal val russianSettingsString = SettingsStrings(
@@ -129,6 +132,9 @@ internal val russianSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Поведение кнопки календаря",
     currentDayCalendarBehavior = "Текущий день",
     selectDayCalendarBehavior = "Выбор дня",
+    oneOffHomeTitle = "Разовые дела записывать в",
+    oneOffHomeNotSet = "Не выбрано",
+    oneOffHomeCancelTitle = "Отмена",
 )
 
 internal val englishSettingsString = SettingsStrings(
@@ -184,6 +190,9 @@ internal val englishSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Calendar icon behavior",
     currentDayCalendarBehavior = "Set to today",
     selectDayCalendarBehavior = "Pick a date",
+    oneOffHomeTitle = "One-off activities go to",
+    oneOffHomeNotSet = "Not set",
+    oneOffHomeCancelTitle = "Cancel",
 )
 
 internal val germanSettingsString = SettingsStrings(
@@ -239,6 +248,9 @@ internal val germanSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Verhalten der Kalenderschaltfläche",
     currentDayCalendarBehavior = "Aktueller Tag",
     selectDayCalendarBehavior = "Wahl des Tages",
+    oneOffHomeTitle = "Einmalige Aktivitäten gehen nach",
+    oneOffHomeNotSet = "Nicht festgelegt",
+    oneOffHomeCancelTitle = "Abbrechen",
 )
 
 internal val spanishSettingsString = SettingsStrings(
@@ -294,6 +306,9 @@ internal val spanishSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Comportamiento del botón de calendario",
     currentDayCalendarBehavior = "Día actual",
     selectDayCalendarBehavior = "Selección del día",
+    oneOffHomeTitle = "Las actividades puntuales van a",
+    oneOffHomeNotSet = "Sin definir",
+    oneOffHomeCancelTitle = "Cancelar",
 )
 
 internal val persianSettingsString = SettingsStrings(
@@ -349,6 +364,9 @@ internal val persianSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "رفتار دکمه تقویم",
     currentDayCalendarBehavior = "روز جاری",
     selectDayCalendarBehavior = "انتخاب روز",
+    oneOffHomeTitle = "فعالیت‌های موردی ثبت شوند در",
+    oneOffHomeNotSet = "تنظیم نشده",
+    oneOffHomeCancelTitle = "لغو",
 )
 
 internal val frenchSettingsString = SettingsStrings(
@@ -404,6 +422,9 @@ internal val frenchSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Comportement du bouton calendrier",
     currentDayCalendarBehavior = "Jour en cours",
     selectDayCalendarBehavior = "Choix du jour",
+    oneOffHomeTitle = "Les activités ponctuelles vont dans",
+    oneOffHomeNotSet = "Non défini",
+    oneOffHomeCancelTitle = "Annuler",
 )
 
 internal val brazilianPortugueseSettingsString = SettingsStrings(
@@ -459,6 +480,9 @@ internal val brazilianPortugueseSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Comportamento do botão do calendário",
     currentDayCalendarBehavior = "Dia atual",
     selectDayCalendarBehavior = "Escolhendo o dia",
+    oneOffHomeTitle = "Atividades avulsas vão para",
+    oneOffHomeNotSet = "Não definido",
+    oneOffHomeCancelTitle = "Cancelar",
 )
 
 internal val turkishSettingsString = SettingsStrings(
@@ -514,6 +538,9 @@ internal val turkishSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Takvim düğme davranışı",
     currentDayCalendarBehavior = "Mevcut gün",
     selectDayCalendarBehavior = "Gün seçimi",
+    oneOffHomeTitle = "Tek seferlik etkinliklerin yeri",
+    oneOffHomeNotSet = "Ayarlanmadı",
+    oneOffHomeCancelTitle = "İptal",
 )
 
 internal val vietnameseSettingsString = SettingsStrings(
@@ -569,6 +596,9 @@ internal val vietnameseSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Hành vi của nút Lịch",
     currentDayCalendarBehavior = "Ngày hiện tại",
     selectDayCalendarBehavior = "Chọn ngày",
+    oneOffHomeTitle = "Hoạt động một lần được lưu vào",
+    oneOffHomeNotSet = "Chưa đặt",
+    oneOffHomeCancelTitle = "Hủy",
 )
 
 internal val polishSettingsString = SettingsStrings(
@@ -624,6 +654,9 @@ internal val polishSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Zachowanie ikony kalendarza",
     currentDayCalendarBehavior = "Aktualny dzień",
     selectDayCalendarBehavior = "Wybór daty",
+    oneOffHomeTitle = "Jednorazowe czynności trafiają do",
+    oneOffHomeNotSet = "Nie ustawiono",
+    oneOffHomeCancelTitle = "Anuluj",
 )
 
 internal val italianSettingsString = SettingsStrings(
@@ -679,6 +712,9 @@ internal val italianSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "Cosa succede quando clicco sull'icona del calendario?",
     currentDayCalendarBehavior = "Vai al giorno corrente",
     selectDayCalendarBehavior = "Scegli una data",
+    oneOffHomeTitle = "Le attività occasionali vanno in",
+    oneOffHomeNotSet = "Non impostato",
+    oneOffHomeCancelTitle = "Annulla",
 )
 
 internal val chineseSettingsString = SettingsStrings(
@@ -734,6 +770,9 @@ internal val chineseSettingsString = SettingsStrings(
     calendarButtonBehaviorTitle = "日历按钮行为",
     currentDayCalendarBehavior = "当前日期",
     selectDayCalendarBehavior = "选择日期",
+    oneOffHomeTitle = "临时活动归入",
+    oneOffHomeNotSet = "未设置",
+    oneOffHomeCancelTitle = "取消",
 )
 
 internal val LocalSettingsStrings = staticCompositionLocalOf<SettingsStrings> {

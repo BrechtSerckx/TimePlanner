@@ -106,6 +106,7 @@ internal fun TaskFormPane(
                 mainCategory = editModel.mainCategory,
                 subCategory = editModel.subCategory,
                 allCategories = state.categories,
+                oneOffHome = state.oneOffHome,
                 note = editModel.note,
                 isEnabled = editModel.linkedTemplateId == null,
                 isError = state.categoryValid is CategoryValidateError.EmptyCategoryError,
@@ -120,8 +121,15 @@ internal fun TaskFormPane(
                     onEvent(TaskEvent.ChangeCategories(mainCategory, subCategory))
                 },
                 onAddCategory = { onEvent(TaskEvent.PressAddCategory) },
-                onAddSubCategory = { name ->
-                    onEvent(TaskEvent.AddSubCategory(name))
+                onCreateCategory = { name -> onEvent(TaskEvent.CreateCategory(name)) },
+                onCreateSubCategory = { name, category ->
+                    onEvent(TaskEvent.CreateSubCategory(name, category))
+                },
+                onOneOff = { text, category, subCategory, rememberHome ->
+                    onEvent(TaskEvent.ApplyOneOff(text, category, subCategory, rememberHome))
+                },
+                onCreateOneOffHome = { text, name ->
+                    onEvent(TaskEvent.CreateOneOffHome(text, name))
                 },
                 onNoteChange = { note -> onEvent(TaskEvent.ChangeNote(note)) },
             )
