@@ -47,6 +47,8 @@ internal interface SettingsWorkProcessor :
             is SettingsWorkCommand.UpdateThemeSettings -> updateThemeSettingsWork(command.settings)
             is SettingsWorkCommand.UpdateTasksSettings -> updateTasksSettingsWork(command.settings)
             is SettingsWorkCommand.ResetSettings -> resetSettingsWork()
+            is SettingsWorkCommand.LoadAutoUnlink -> loadAutoUnlinkWork()
+            is SettingsWorkCommand.UpdateAutoUnlink -> updateAutoUnlinkWork(command.enabled)
         }
 
         private fun loadAllSettingsWork() = flow {
@@ -68,6 +70,19 @@ internal interface SettingsWorkProcessor :
             )
         }
 
+        private fun loadAutoUnlinkWork() = flow {
+            settingsInteractor.fetchAutoUnlinkTemplates().collectAndHandle(
+                onLeftAction = { emit(EffectResult(SettingsEffect.ShowError(it))) },
+                onRightAction = { emit(ActionResult(SettingsAction.ChangeAutoUnlinkTemplates(it))) },
+            )
+        }
+
+        private fun updateAutoUnlinkWork(enabled: Boolean) = flow {
+            settingsInteractor.updateAutoUnlinkTemplates(enabled).handle(
+                onLeftAction = { emit(EffectResult(SettingsEffect.ShowError(it))) }
+            )
+        }
+
         private fun resetSettingsWork() = flow {
             settingsInteractor.resetAllSettings().handle(
                 onLeftAction = { emit(EffectResult(SettingsEffect.ShowError(it))) }
@@ -79,6 +94,8 @@ internal interface SettingsWorkProcessor :
 internal sealed class SettingsWorkCommand : WorkCommand {
     data object LoadAllSettings : SettingsWorkCommand()
     data object ResetSettings : SettingsWorkCommand()
+    data object LoadAutoUnlink : SettingsWorkCommand()
+    data class UpdateAutoUnlink(val enabled: Boolean) : SettingsWorkCommand()
     data class UpdateThemeSettings(val settings: ThemeSettingsUi) : SettingsWorkCommand()
     data class UpdateTasksSettings(val settings: TasksSettingsUi) : SettingsWorkCommand()
 }

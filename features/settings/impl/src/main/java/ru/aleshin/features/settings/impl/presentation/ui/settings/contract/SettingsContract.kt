@@ -35,6 +35,7 @@ internal data class SettingsState(
     val themeSettings: ThemeSettingsUi? = null,
     val tasksSettings: TasksSettingsUi? = null,
     val isBackupLoading: Boolean = false,
+    val autoUnlinkTemplates: Boolean = false,
 ) : StoreState
 
 internal sealed class SettingsEvent : StoreEvent {
@@ -47,6 +48,7 @@ internal sealed class SettingsEvent : StoreEvent {
     data class PressRestoreBackupData(val uri: Uri) : SettingsEvent()
     data class ChangedThemeSettings(val themeSettings: ThemeSettingsUi) : SettingsEvent()
     data class ChangedTasksSettings(val tasksSettings: TasksSettingsUi) : SettingsEvent()
+    data class ChangedAutoUnlinkTemplates(val enabled: Boolean) : SettingsEvent()
 }
 
 internal sealed class SettingsEffect : StoreEffect {
@@ -56,6 +58,7 @@ internal sealed class SettingsEffect : StoreEffect {
 internal sealed class SettingsAction : StoreAction {
     data class ShowLoadingBackup(val isLoading: Boolean) : SettingsAction()
     data class ChangeAllSettings(val settings: SettingsDetailsUi) : SettingsAction()
+    data class ChangeAutoUnlinkTemplates(val enabled: Boolean) : SettingsAction()
 }
 
 internal sealed class SettingsOutput : BaseOutput {

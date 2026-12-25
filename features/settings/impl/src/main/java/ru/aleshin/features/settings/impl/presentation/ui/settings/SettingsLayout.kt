@@ -236,6 +236,10 @@ private fun SettingsPrimarySections(
             onUpdateCalendarBehavior = { behavior ->
                 onEvent(SettingsEvent.ChangedTasksSettings(tasksSettings.copy(calendarButtonBehavior = behavior)))
             },
+            autoUnlinkTemplates = state.autoUnlinkTemplates,
+            onUpdateAutoUnlinkTemplates = { enabled ->
+                onEvent(SettingsEvent.ChangedAutoUnlinkTemplates(enabled))
+            },
         )
     }
 }

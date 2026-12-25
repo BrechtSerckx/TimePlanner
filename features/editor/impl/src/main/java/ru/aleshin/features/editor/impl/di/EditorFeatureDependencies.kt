@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.editor.impl.di
 
+import ru.aleshin.core.domain.repository.TemplateLinkRepository
 import ru.aleshin.core.data.datasources.schedules.ScheduleLocalDataSource
 import ru.aleshin.core.domain.common.ScheduleStatusChecker
 import ru.aleshin.core.domain.common.TimeOverlayManager
@@ -43,6 +44,7 @@ public interface EditorFeatureDependencies : BaseFeatureDependencies {
     public val undefinedTaskRepository: UndefinedTaskRepository
     public val subCategoryRepository: SubCategoryRepository
     public val tasksSettingsRepository: TasksSettingsRepository
+    public val templateLinkRepository: TemplateLinkRepository
     public val scheduleLocalDataSource: ScheduleLocalDataSource
     public val scheduleStatusChecker: ScheduleStatusChecker
     public val coroutineManager: CoroutineManager
