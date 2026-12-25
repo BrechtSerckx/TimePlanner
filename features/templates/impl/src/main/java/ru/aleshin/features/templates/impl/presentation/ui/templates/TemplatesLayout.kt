@@ -15,6 +15,16 @@
  */
 package ru.aleshin.features.templates.impl.presentation.ui.templates
 
+import ru.aleshin.features.templates.impl.presentation.ui.templates.views.TemplatesByDay
+import ru.aleshin.features.templates.impl.presentation.theme.TemplatesThemeRes
+import ru.aleshin.features.templates.impl.presentation.models.TemplatesViewTypeUi
+import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -38,18 +48,81 @@ internal fun TemplatesLayout(
     onCreateTemplate: () -> Unit,
     onEvent: (TemplatesEvent) -> Unit,
 ) {
+    Column(modifier = modifier) {
+        TemplatesViewTypeChooser(
+            viewType = state.viewType,
+            onChangeViewType = { onEvent(TemplatesEvent.ChangedViewType(it)) },
+        )
+        val contentModifier = Modifier.fillMaxWidth().weight(1f)
+        val templatesData = state.templatesData
+        if (state.viewType == TemplatesViewTypeUi.BY_DAY && templatesData != null) {
+            TemplatesByDay(
+                modifier = contentModifier,
+                templates = templatesData.activeTemplates,
+                notRepeatingCount = templatesData.inactiveTemplates.size,
+                categories = state.categories,
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                onUpdate = { old, new -> onEvent(TemplatesEvent.UpdateTemplate(old, new)) },
+            )
+        } else {
+            TemplatesByActivity(
+                modifier = contentModifier,
+                state = state,
+                adaptiveLayoutInfo = adaptiveLayoutInfo,
+                onCreateTemplate = onCreateTemplate,
+                onEvent = onEvent,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TemplatesViewTypeChooser(
+    modifier: Modifier = Modifier,
+    viewType: TemplatesViewTypeUi,
+    onChangeViewType: (TemplatesViewTypeUi) -> Unit,
+) {
+    Row(
+        modifier = modifier.padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        TemplatesViewTypeUi.entries.forEach { type ->
+            FilterChip(
+                selected = viewType == type,
+                onClick = { onChangeViewType(type) },
+                label = {
+                    Text(
+                        text = when (type) {
+                            TemplatesViewTypeUi.BY_ACTIVITY -> TemplatesThemeRes.strings.byActivityTitle
+                            TemplatesViewTypeUi.BY_DAY -> TemplatesThemeRes.strings.byDayTitle
+                        },
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TemplatesByActivity(
+    modifier: Modifier = Modifier,
+    state: TemplatesState,
+    adaptiveLayoutInfo: AdaptiveLayoutInfo,
+    onCreateTemplate: () -> Unit,
+    onEvent: (TemplatesEvent) -> Unit,
+) {
     val templatesData = state.templatesData
 
     when {
         adaptiveLayoutInfo.useTemplatesSupportingPaneLayout -> TemplatesSupportingPaneLayout(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier,
             state = state,
             adaptiveLayoutInfo = adaptiveLayoutInfo,
             onCreateTemplate = onCreateTemplate,
             onEvent = onEvent,
         )
         else -> AnimatedLoadingContent(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier,
             isLoading = templatesData == null,
             targetValue = templatesData,
             label = "TemplatesSinglePane",
