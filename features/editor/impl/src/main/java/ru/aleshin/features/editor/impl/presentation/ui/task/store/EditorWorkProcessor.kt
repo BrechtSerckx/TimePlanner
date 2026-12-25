@@ -59,6 +59,7 @@ internal interface EditorWorkProcessor :
         override suspend fun work(command: EditorWorkCommand) = when (command) {
             is EditorWorkCommand.LoadCategories -> loadCategoriesWork()
             is EditorWorkCommand.LoadTasksSettings -> loadTasksSettingsWork()
+            is EditorWorkCommand.LoadAutoUnlink -> loadAutoUnlinkWork()
             is EditorWorkCommand.LoadTemplates -> loadTemplatesWork()
             is EditorWorkCommand.LoadUndefinedTasks -> loadUndefinedTasksWork()
             is EditorWorkCommand.UpdateDurationPresets -> updateDurationPresetsWork(command.presets)
@@ -105,6 +106,13 @@ internal interface EditorWorkProcessor :
                 onRightAction = { settings ->
                     emit(ActionResult(TaskAction.UpdateDurationPresets(settings.durationPresets)))
                 }
+            )
+        }
+
+        private fun loadAutoUnlinkWork() = flow {
+            settingsInteractor.fetchAutoUnlinkTemplates().collectAndHandle(
+                onLeftAction = { emit(EffectResult(TaskEffect.ShowError(it))) },
+                onRightAction = { emit(ActionResult(TaskAction.UpdateAutoUnlinkTemplates(it))) },
             )
         }
 
@@ -171,6 +179,7 @@ internal interface EditorWorkProcessor :
 internal sealed class EditorWorkCommand : WorkCommand {
     data object LoadCategories : EditorWorkCommand()
     data object LoadTasksSettings : EditorWorkCommand()
+    data object LoadAutoUnlink : EditorWorkCommand()
     data object LoadTemplates : EditorWorkCommand()
     data object LoadUndefinedTasks : EditorWorkCommand()
     data class UpdateDurationPresets(val presets: List<Long>) : EditorWorkCommand()

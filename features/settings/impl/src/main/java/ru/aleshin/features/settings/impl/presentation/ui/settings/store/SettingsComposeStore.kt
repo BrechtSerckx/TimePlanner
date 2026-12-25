@@ -57,6 +57,16 @@ internal class SettingsComposeStore @Inject constructor(
                     val command = SettingsWorkCommand.LoadAllSettings
                     settingsWorkProcessor.work(command).collectAndHandleWork()
                 }
+                launchBackgroundWork(BackgroundKey.LOAD_AUTO_UNLINK) {
+                    val command = SettingsWorkCommand.LoadAutoUnlink
+                    settingsWorkProcessor.work(command).collectAndHandleWork()
+                }
+            }
+            is SettingsEvent.ChangedAutoUnlinkTemplates -> {
+                launchBackgroundWork(BackgroundKey.SETTINGS_ACTION) {
+                    val command = SettingsWorkCommand.UpdateAutoUnlink(event.enabled)
+                    settingsWorkProcessor.work(command).collectAndHandleWork()
+                }
             }
             is SettingsEvent.ChangedThemeSettings -> with(event) {
                 launchBackgroundWork(BackgroundKey.SETTINGS_ACTION) {
@@ -112,13 +122,16 @@ internal class SettingsComposeStore @Inject constructor(
             tasksSettings = action.settings.tasksSettings,
             isBackupLoading = false,
         )
+        is SettingsAction.ChangeAutoUnlinkTemplates -> currentState.copy(
+            autoUnlinkTemplates = action.enabled,
+        )
         is SettingsAction.ShowLoadingBackup -> currentState.copy(
             isBackupLoading = action.isLoading,
         )
     }
 
     enum class BackgroundKey : BackgroundWorkKey {
-        LOAD_SETTINGS, SETTINGS_ACTION, DATA_WORK,
+        LOAD_SETTINGS, LOAD_AUTO_UNLINK, SETTINGS_ACTION, DATA_WORK,
     }
 
      class Factory @Inject constructor(

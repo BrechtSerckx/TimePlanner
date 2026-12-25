@@ -83,7 +83,7 @@ internal fun TaskContent(
         topBar = {
             EditorTopAppBar(
                 isCompact = adaptiveLayoutInfo.isCompactWidth,
-                actionsEnabled = state.editModel?.linkedTemplateId == null,
+                actionsEnabled = !state.isLockedByTemplate,
                 countUndefinedTasks = state.undefinedTasks?.size ?: 0,
                 onBackIconClick = { store.dispatchEvent(TaskEvent.PressBackButton) },
                 onDeleteActionClick = { store.dispatchEvent(TaskEvent.PressDeleteButton) },

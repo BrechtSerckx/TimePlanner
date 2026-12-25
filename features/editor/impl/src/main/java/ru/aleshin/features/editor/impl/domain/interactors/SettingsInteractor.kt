@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.editor.impl.domain.interactors
 
+import ru.aleshin.core.domain.repository.TemplateLinkRepository
 import ru.aleshin.core.domain.entities.settings.TasksSettings
 import ru.aleshin.core.domain.repository.TasksSettingsRepository
 import ru.aleshin.core.utils.functional.FlowDomainResult
@@ -32,8 +33,11 @@ internal interface SettingsInteractor {
 
     suspend fun updateTasksSettings(settings: TasksSettings): UnitDomainResult<EditorFailures>
 
+    suspend fun fetchAutoUnlinkTemplates(): FlowDomainResult<EditorFailures, Boolean>
+
     class Base @Inject constructor(
         private val settingsRepository: TasksSettingsRepository,
+        private val templateLinkRepository: TemplateLinkRepository,
         private val eitherWrapper: EditorEitherWrapper,
     ) : SettingsInteractor {
 
@@ -43,6 +47,10 @@ internal interface SettingsInteractor {
 
         override suspend fun updateTasksSettings(settings: TasksSettings) = eitherWrapper.wrap {
             settingsRepository.updateSettings(settings)
+        }
+
+        override suspend fun fetchAutoUnlinkTemplates() = eitherWrapper.wrapFlow {
+            templateLinkRepository.fetchAutoUnlink()
         }
     }
 }

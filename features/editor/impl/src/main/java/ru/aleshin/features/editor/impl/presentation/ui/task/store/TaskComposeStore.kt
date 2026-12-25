@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.editor.impl.presentation.ui.task.store
 
+import ru.aleshin.features.editor.impl.presentation.models.tasks.unlinkTemplateIfChanged
 import ru.aleshin.core.utils.architecture.store.BaseComposeStore
 import ru.aleshin.core.utils.architecture.store.communicators.EffectCommunicator
 import ru.aleshin.core.utils.architecture.store.communicators.StateCommunicator
@@ -81,6 +82,10 @@ internal class TaskComposeStore @Inject constructor(
                 }
                 launchBackgroundWork(BackgroundKey.LOAD_SETTINGS) {
                     val command = EditorWorkCommand.LoadTasksSettings
+                    editorWorkProcessor.work(command).collectAndHandleWork()
+                }
+                launchBackgroundWork(BackgroundKey.LOAD_AUTO_UNLINK) {
+                    val command = EditorWorkCommand.LoadAutoUnlink
                     editorWorkProcessor.work(command).collectAndHandleWork()
                 }
                 launchBackgroundWork(BackgroundKey.LOAD_UNDEFINED_TASKS) {
@@ -195,6 +200,9 @@ internal class TaskComposeStore @Inject constructor(
         action: TaskAction,
         currentState: TaskState,
     ) = when (action) {
+        is TaskAction.UpdateAutoUnlinkTemplates -> currentState.copy(
+            autoUnlinkTemplates = action.enabled
+        )
         is TaskAction.UpdateEditModel -> currentState.copy(
             editModel = action.editModel
         )
@@ -220,11 +228,12 @@ internal class TaskComposeStore @Inject constructor(
         onTransform: TimeTaskEditUi.() -> TimeTaskEditUi,
     ) {
         val editModel = checkNotNull(state().editModel)
-        sendAction(TaskAction.UpdateEditModel(onTransform(editModel)))
+        val updatedModel = onTransform(editModel).unlinkTemplateIfChanged(editModel)
+        sendAction(TaskAction.UpdateEditModel(updatedModel))
     }
 
     enum class BackgroundKey : BackgroundWorkKey {
-        LOAD_MODEL, LOAD_TEMPLATES, LOAD_CATEGORIES, LOAD_SETTINGS, LOAD_UNDEFINED_TASKS, MODIFY_MODEL, DATA_ACTION
+        LOAD_MODEL, LOAD_TEMPLATES, LOAD_CATEGORIES, LOAD_SETTINGS, LOAD_UNDEFINED_TASKS, LOAD_AUTO_UNLINK, MODIFY_MODEL, DATA_ACTION
     }
 
     class Factory @Inject constructor(

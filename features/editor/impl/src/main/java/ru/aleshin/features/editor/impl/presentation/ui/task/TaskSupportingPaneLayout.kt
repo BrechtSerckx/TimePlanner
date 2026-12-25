@@ -107,7 +107,7 @@ internal fun TaskFormPane(
                 subCategory = editModel.subCategory,
                 allCategories = state.categories,
                 note = editModel.note,
-                isEnabled = editModel.linkedTemplateId == null,
+                isEnabled = !state.isLockedByTemplate,
                 isError = state.categoryValid is CategoryValidateError.EmptyCategoryError,
                 showNote = false,
                 onEditCategory = { category ->
@@ -133,7 +133,7 @@ internal fun TaskFormPane(
                 timeRange = editModel.timeRange,
                 duration = editModel.duration,
                 durationPresets = state.durationPresets,
-                isEnabled = editModel.linkedTemplateId == null,
+                isEnabled = !state.isLockedByTemplate,
                 isError = state.timeRangeValid is TimeRangeError.DurationError,
                 onTimeRangeChange = { timeRange ->
                     onEvent(TaskEvent.ChangeTime(timeRange))
@@ -221,7 +221,7 @@ internal fun TaskParametersPane(
                             TaskParametersSection(
                                 modifier = Modifier.padding(horizontal = 16.dp),
                                 parameters = editModel.parameters,
-                                isEnabled = editModel.linkedTemplateId == null,
+                                isEnabled = !state.isLockedByTemplate,
                                 onParametersChange = { parameters ->
                                     onEvent(TaskEvent.ChangeParameters(parameters))
                                 },

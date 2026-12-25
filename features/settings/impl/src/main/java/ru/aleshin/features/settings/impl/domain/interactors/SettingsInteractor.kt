@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.settings.impl.domain.interactors
 
+import ru.aleshin.core.domain.repository.TemplateLinkRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -39,10 +40,13 @@ internal interface SettingsInteractor {
     suspend fun updateTasksSettings(settings: TasksSettings): UnitDomainResult<SettingsFailures>
     suspend fun fetchAllSettings(): FlowDomainResult<SettingsFailures, SettingsDetails>
     suspend fun resetAllSettings(): DomainResult<SettingsFailures, SettingsDetails>
+    suspend fun fetchAutoUnlinkTemplates(): FlowDomainResult<SettingsFailures, Boolean>
+    suspend fun updateAutoUnlinkTemplates(enabled: Boolean): UnitDomainResult<SettingsFailures>
 
     class Base @Inject constructor(
         private val themeSettingsRepository: ThemeSettingsRepository,
         private val tasksSettingsRepository: TasksSettingsRepository,
+        private val templateLinkRepository: TemplateLinkRepository,
         private val eitherWrapper: SettingsEitherWrapper,
     ) : SettingsInteractor {
 
@@ -66,9 +70,18 @@ internal interface SettingsInteractor {
             }
         }
 
+        override suspend fun fetchAutoUnlinkTemplates() = eitherWrapper.wrapFlow {
+            templateLinkRepository.fetchAutoUnlink()
+        }
+
+        override suspend fun updateAutoUnlinkTemplates(enabled: Boolean) = eitherWrapper.wrap {
+            templateLinkRepository.updateAutoUnlink(enabled)
+        }
+
         override suspend fun resetAllSettings() = eitherWrapper.wrap {
             val themeSettings = ThemeSettings().apply { themeSettingsRepository.updateSettings(this) }
             val tasksSettings = TasksSettings().apply { tasksSettingsRepository.updateSettings(this) }
+            templateLinkRepository.updateAutoUnlink(false)
 
             return@wrap SettingsDetails(themeSettings, tasksSettings)
         }
