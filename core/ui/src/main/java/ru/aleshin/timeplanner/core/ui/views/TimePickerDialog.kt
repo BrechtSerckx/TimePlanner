@@ -131,7 +131,7 @@ fun MultiTimePickerDialog(
     val hour = remember { calendar.get(Calendar.HOUR_OF_DAY) }
     val minute = remember { calendar.get(Calendar.MINUTE) }
     val state = rememberTimePickerState(initialHour = hour, initialMinute = minute)
-    var showingPicker by remember { mutableStateOf(false) }
+    var showingPicker by remember { mutableStateOf(true) }
     val configuration = LocalWindowInfo.current
 
     BasicTimePickerDialog(
