@@ -21,18 +21,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -44,25 +41,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import ru.aleshin.core.domain.entities.tasks.TaskPriority
 import ru.aleshin.timeplanner.core.ui.theme.TimePlannerRes
 import ru.aleshin.timeplanner.core.ui.views.DialogButtons
-import ru.aleshin.timeplanner.core.ui.views.TimeFormatSelector
-import ru.aleshin.timeplanner.core.ui.views.changeTwoDigitNumber
-import ru.aleshin.timeplanner.core.ui.views.endLimitCharTransition
-import ru.aleshin.timeplanner.core.ui.views.mapHour24ToAmPm
-import ru.aleshin.timeplanner.core.ui.views.mapHourAmPmTo24
+import ru.aleshin.timeplanner.core.ui.views.MultiTimePickerDialog
 import ru.aleshin.core.utils.extensions.generateUniqueKey
 import ru.aleshin.core.utils.extensions.setHoursAndMinutes
 import ru.aleshin.core.utils.extensions.shiftDay
-import ru.aleshin.core.utils.functional.TimeFormat
 import ru.aleshin.core.presentation.models.categories.MainCategoryDetailsUi
 import ru.aleshin.core.presentation.models.categories.MainCategoryUi
 import ru.aleshin.core.presentation.models.templates.TemplateUi
@@ -71,6 +59,7 @@ import ru.aleshin.features.templates.impl.presentation.ui.common.CompactCategory
 import ru.aleshin.features.templates.impl.presentation.ui.common.CompactSubCategoryChooser
 import ru.aleshin.features.templates.impl.presentation.ui.common.PriorityChooser
 import java.util.Calendar
+import java.util.Date
 
 /**
  * @author Stanislav Aleshin on 04.06.2023.
@@ -90,29 +79,8 @@ internal fun TemplateEditorDialog(
     var isConsiderInStatistics by remember { mutableStateOf(model?.isConsiderInStatistics ?: true) }
     var subCategory by remember { mutableStateOf(model?.subCategory) }
 
-    val is24Format = DateFormat.is24HourFormat(LocalContext.current)
-
-    val startHour = remember { model?.startTime?.hours ?: 0 }
-    val startMinute = remember { model?.startTime?.minutes ?: 0 }
-    var startFormat by remember { mutableStateOf(if (startHour > 11) TimeFormat.PM else TimeFormat.AM) }
-    var editableStartHour by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        val formatHour = if (is24Format) startHour else startHour.mapHour24ToAmPm().second
-        mutableStateOf(TextFieldValue(formatHour.toString().padStart(2, '0')))
-    }
-    var editableStartMinute by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(startMinute.toString().padStart(2, '0')))
-    }
-
-    val endHour = remember { model?.endTime?.hours ?: 0 }
-    val endMinute = remember { model?.endTime?.minutes ?: 0 }
-    var endFormat by remember { mutableStateOf(if (endHour > 11) TimeFormat.PM else TimeFormat.AM) }
-    var editableEndHour by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        val formatHour = if (is24Format) endHour else endHour.mapHour24ToAmPm().second
-        mutableStateOf(TextFieldValue(formatHour.toString().padStart(2, '0')))
-    }
-    var editableEndMinute by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(endMinute.toString().padStart(2, '0')))
-    }
+    var startMillis by rememberSaveable { mutableStateOf(model?.startTime?.time ?: midnight()) }
+    var endMillis by rememberSaveable { mutableStateOf(model?.endTime?.time ?: midnight()) }
 
     var priority by remember { mutableStateOf(model?.priority ?: TaskPriority.STANDARD) }
 
@@ -143,23 +111,17 @@ internal fun TemplateEditorDialog(
                         selectedSubCategory = subCategory,
                         onSubCategoryChange = { subCategory = it },
                     )
-                    TemplateEditorStartTimeChooser(
-                        hour = editableStartHour,
-                        minute = editableStartMinute,
-                        is24Format = is24Format,
-                        format = startFormat,
-                        onHourChange = { editableStartHour = it },
-                        onMinuteChange = { editableStartMinute = it },
-                        onChangeFormat = { startFormat = it },
+                    TemplateEditorTimeChooser(
+                        time = Date(startMillis),
+                        label = TemplatesThemeRes.strings.startTimeLabel,
+                        icon = TemplatesThemeRes.icons.startTime,
+                        onTimeChange = { startMillis = it.time },
                     )
-                    TemplateEditorEndTimeChooser(
-                        hour = editableEndHour,
-                        minute = editableEndMinute,
-                        is24Format = is24Format,
-                        format = endFormat,
-                        onHourChange = { editableEndHour = it },
-                        onMinuteChange = { editableEndMinute = it },
-                        onChangeFormat = { endFormat = it },
+                    TemplateEditorTimeChooser(
+                        time = Date(endMillis),
+                        label = TemplatesThemeRes.strings.endTimeLabel,
+                        icon = TemplatesThemeRes.icons.endTime,
+                        onTimeChange = { endMillis = it.time },
                     )
                     TemplateEditorNotificationChooser(
                         isEnableNotification = isEnableNotification,
@@ -182,29 +144,8 @@ internal fun TemplateEditorDialog(
                         false -> TemplatesThemeRes.strings.dialogCreateTitle
                     },
                     onConfirmClick = {
-                        val calendar = Calendar.getInstance()
-                        val startTime = if (is24Format) {
-                            calendar.setHoursAndMinutes(
-                                hour = editableStartHour.text.toInt(),
-                                minute = editableStartMinute.text.toInt()
-                            ).time
-                        } else {
-                            calendar.setHoursAndMinutes(
-                                hour = editableStartHour.text.toInt().mapHourAmPmTo24(startFormat),
-                                minute = editableStartMinute.text.toInt()
-                            ).time
-                        }
-                        val endTime = if (is24Format) {
-                            calendar.setHoursAndMinutes(
-                                hour = editableEndHour.text.toInt(),
-                                minute = editableEndMinute.text.toInt()
-                            ).time
-                        } else {
-                            calendar.setHoursAndMinutes(
-                                hour = editableEndHour.text.toInt().mapHourAmPmTo24(endFormat),
-                                minute = editableEndMinute.text.toInt()
-                            ).time
-                        }.let { endTime ->
+                        val startTime = todayAt(startMillis)
+                        val endTime = todayAt(endMillis).let { endTime ->
                             if (endTime > startTime) endTime else endTime.shiftDay(1)
                         }
                         val template = TemplateUi(
@@ -229,139 +170,69 @@ internal fun TemplateEditorDialog(
 }
 
 @Composable
-internal fun TemplateEditorStartTimeChooser(
+internal fun TemplateEditorTimeChooser(
     modifier: Modifier = Modifier,
-    hour: TextFieldValue,
-    minute: TextFieldValue,
-    is24Format: Boolean,
-    format: TimeFormat,
-    onHourChange: (TextFieldValue) -> Unit,
-    onMinuteChange: (TextFieldValue) -> Unit,
-    onChangeFormat: (TimeFormat) -> Unit,
+    time: Date,
+    label: String,
+    icon: Int,
+    onTimeChange: (Date) -> Unit,
 ) {
-    val minuteRequester = remember { FocusRequester() }
+    val context = LocalContext.current
+    val timeFormat = remember { DateFormat.getTimeFormat(context) }
+    var isPickerOpen by rememberSaveable { mutableStateOf(false) }
+
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Icon(
-            painter = painterResource(id = TemplatesThemeRes.icons.startTime),
-            contentDescription = TemplatesThemeRes.strings.startTimeLabel,
+            painter = painterResource(id = icon),
+            contentDescription = label,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
+        Surface(
+            onClick = { isPickerOpen = true },
             modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
         ) {
-            OutlinedTextField(
-                modifier = Modifier.weight(1f),
-                value = hour,
-                onValueChange = {
-                    val onLimitAction = { char: Char ->
-                        onMinuteChange(minute.endLimitCharTransition(char, 0..59, minuteRequester))
-                    }
-                    if (is24Format) {
-                        onHourChange(hour.changeTwoDigitNumber(it, 0..23, onLimitAction))
-                    } else {
-                        onHourChange(hour.changeTwoDigitNumber(it, 0..12, onLimitAction))
-                    }
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = MaterialTheme.shapes.large,
-                label = { Text(text = TemplatesThemeRes.strings.startTimeLabel) },
-            )
-            Text(
-                text = ":",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            OutlinedTextField(
-                modifier = Modifier.weight(1f).align(Alignment.Bottom).focusRequester(minuteRequester),
-                value = minute,
-                onValueChange = {
-                    onMinuteChange(minute.changeTwoDigitNumber(it, 0..59))
-                },
-                shape = MaterialTheme.shapes.large,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(
+                    text = label,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Text(
+                    text = timeFormat.format(time),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
         }
-        TimeFormatSelector(
-            modifier = Modifier.size(height = 60.dp, width = 45.dp).align(Alignment.Bottom),
-            isVisible = !is24Format,
-            format = format,
-            onChangeFormat = { onChangeFormat(it) },
+    }
+    if (isPickerOpen) {
+        MultiTimePickerDialog(
+            headerTitle = label,
+            initTime = time,
+            onDismissRequest = { isPickerOpen = false },
+            onSelectedTime = {
+                onTimeChange(it)
+                isPickerOpen = false
+            },
         )
     }
 }
 
-@Composable
-internal fun TemplateEditorEndTimeChooser(
-    modifier: Modifier = Modifier,
-    hour: TextFieldValue,
-    minute: TextFieldValue,
-    is24Format: Boolean,
-    format: TimeFormat,
-    onHourChange: (TextFieldValue) -> Unit,
-    onMinuteChange: (TextFieldValue) -> Unit,
-    onChangeFormat: (TimeFormat) -> Unit,
-) {
-    val minuteRequester = remember { FocusRequester() }
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(
-            painter = painterResource(id = TemplatesThemeRes.icons.endTime),
-            contentDescription = TemplatesThemeRes.strings.endTimeLabel,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            OutlinedTextField(
-                modifier = Modifier.weight(1f),
-                value = hour,
-                onValueChange = {
-                    val onLimitAction = { char: Char ->
-                        onMinuteChange(minute.endLimitCharTransition(char, 0..59, minuteRequester))
-                    }
-                    if (is24Format) {
-                        onHourChange(hour.changeTwoDigitNumber(it, 0..23, onLimitAction))
-                    } else {
-                        onHourChange(hour.changeTwoDigitNumber(it, 0..12, onLimitAction))
-                    }
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                shape = MaterialTheme.shapes.large,
-                label = { Text(text = TemplatesThemeRes.strings.endTimeLabel) },
-            )
-            Text(
-                text = ":",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            OutlinedTextField(
-                modifier = Modifier.weight(1f).align(Alignment.Bottom).focusRequester(minuteRequester),
-                value = minute,
-                onValueChange = {
-                    onMinuteChange(minute.changeTwoDigitNumber(it, 0..59))
-                },
-                shape = MaterialTheme.shapes.large,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
-        }
-        TimeFormatSelector(
-            modifier = Modifier.size(height = 60.dp, width = 45.dp).align(Alignment.Bottom),
-            isVisible = !is24Format,
-            format = format,
-            onChangeFormat = { onChangeFormat(it) },
-        )
-    }
+private fun midnight() = Calendar.getInstance().setHoursAndMinutes(hour = 0, minute = 0).time.time
+
+/** The hour and minute of [millis], placed on today's date. */
+private fun todayAt(millis: Long): Date {
+    val source = Calendar.getInstance().apply { timeInMillis = millis }
+    return Calendar.getInstance().setHoursAndMinutes(
+        hour = source.get(Calendar.HOUR_OF_DAY),
+        minute = source.get(Calendar.MINUTE),
+    ).time
 }
 
 @Composable

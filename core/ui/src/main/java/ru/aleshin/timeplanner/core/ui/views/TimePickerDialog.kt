@@ -56,7 +56,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
@@ -131,8 +130,7 @@ fun MultiTimePickerDialog(
     val hour = remember { calendar.get(Calendar.HOUR_OF_DAY) }
     val minute = remember { calendar.get(Calendar.MINUTE) }
     val state = rememberTimePickerState(initialHour = hour, initialMinute = minute)
-    var showingPicker by remember { mutableStateOf(false) }
-    val configuration = LocalWindowInfo.current
+    var showingPicker by rememberSaveable { mutableStateOf(true) }
 
     BasicTimePickerDialog(
         title = headerTitle,
@@ -151,24 +149,22 @@ fun MultiTimePickerDialog(
             state.minute = currentTime.get(Calendar.MINUTE)
         },
         toggle = {
-            if (configuration.containerSize.width > 400) {
-                IconButton(
-                    modifier = Modifier.size(36.dp),
-                    onClick = { showingPicker = !showingPicker }
-                ) {
-                    Icon(
-                        painter = if (showingPicker) {
-                            painterResource(TimePlannerRes.icons.keyboard)
-                        } else {
-                            painterResource(TimePlannerRes.icons.schedulerIcon)
-                        },
-                        contentDescription = null,
-                    )
-                }
+            IconButton(
+                modifier = Modifier.size(36.dp),
+                onClick = { showingPicker = !showingPicker }
+            ) {
+                Icon(
+                    painter = if (showingPicker) {
+                        painterResource(TimePlannerRes.icons.keyboard)
+                    } else {
+                        painterResource(TimePlannerRes.icons.schedulerIcon)
+                    },
+                    contentDescription = null,
+                )
             }
         }
     ) {
-        if (showingPicker && configuration.containerSize.width > 400) {
+        if (showingPicker) {
             TimePicker(state = state)
         } else {
             TimeInput(state = state)
