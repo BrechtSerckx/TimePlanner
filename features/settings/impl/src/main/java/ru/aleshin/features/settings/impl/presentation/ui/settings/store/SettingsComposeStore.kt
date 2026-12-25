@@ -53,6 +53,10 @@ internal class SettingsComposeStore @Inject constructor(
     ) {
         when (event) {
             is SettingsEvent.Init -> {
+                launchBackgroundWork(BackgroundKey.LOAD_CATEGORIES) {
+                    val command = SettingsWorkCommand.LoadCategories
+                    settingsWorkProcessor.work(command).collectAndHandleWork()
+                }
                 launchBackgroundWork(BackgroundKey.LOAD_SETTINGS) {
                     val command = SettingsWorkCommand.LoadAllSettings
                     settingsWorkProcessor.work(command).collectAndHandleWork()
@@ -67,6 +71,12 @@ internal class SettingsComposeStore @Inject constructor(
             is SettingsEvent.ChangedTasksSettings -> with(event) {
                 launchBackgroundWork(BackgroundKey.SETTINGS_ACTION) {
                     val command = SettingsWorkCommand.UpdateTasksSettings(tasksSettings)
+                    settingsWorkProcessor.work(command).collectAndHandleWork()
+                }
+            }
+            is SettingsEvent.ChangedOneOffHome -> {
+                launchBackgroundWork(BackgroundKey.SETTINGS_ACTION) {
+                    val command = SettingsWorkCommand.UpdateOneOffHome(event.home)
                     settingsWorkProcessor.work(command).collectAndHandleWork()
                 }
             }
@@ -112,13 +122,17 @@ internal class SettingsComposeStore @Inject constructor(
             tasksSettings = action.settings.tasksSettings,
             isBackupLoading = false,
         )
+        is SettingsAction.ChangeCategories -> currentState.copy(
+            categories = action.categories,
+            oneOffHome = action.oneOffHome,
+        )
         is SettingsAction.ShowLoadingBackup -> currentState.copy(
             isBackupLoading = action.isLoading,
         )
     }
 
     enum class BackgroundKey : BackgroundWorkKey {
-        LOAD_SETTINGS, SETTINGS_ACTION, DATA_WORK,
+        LOAD_SETTINGS, LOAD_CATEGORIES, SETTINGS_ACTION, DATA_WORK,
     }
 
      class Factory @Inject constructor(

@@ -79,6 +79,10 @@ internal class TaskComposeStore @Inject constructor(
                     val command = EditorWorkCommand.LoadCategories
                     editorWorkProcessor.work(command).collectAndHandleWork()
                 }
+                launchBackgroundWork(BackgroundKey.LOAD_ONE_OFF_HOME) {
+                    val command = EditorWorkCommand.LoadOneOffHome
+                    editorWorkProcessor.work(command).collectAndHandleWork()
+                }
                 launchBackgroundWork(BackgroundKey.LOAD_SETTINGS) {
                     val command = EditorWorkCommand.LoadTasksSettings
                     editorWorkProcessor.work(command).collectAndHandleWork()
@@ -98,13 +102,26 @@ internal class TaskComposeStore @Inject constructor(
                 val config = EditorConfig.Categories(null)
                 consumeOutput(TaskOutput.NavigateToCategories(config))
             }
-            is TaskEvent.AddSubCategory -> with(state) {
-                if (editModel != null) {
-                    launchBackgroundWork(BackgroundKey.DATA_ACTION) {
-                        val command = EditorWorkCommand.AddSubCategory(event.name, editModel.mainCategory)
-                        editorWorkProcessor.work(command).collectAndHandleWork()
-                    }
-                }
+            is TaskEvent.CreateCategory -> launchBackgroundWork(BackgroundKey.DATA_ACTION) {
+                val command = EditorWorkCommand.CreateCategory(event.name)
+                editorWorkProcessor.work(command).collectAndHandleWork()
+            }
+            is TaskEvent.CreateSubCategory -> launchBackgroundWork(BackgroundKey.DATA_ACTION) {
+                val command = EditorWorkCommand.CreateSubCategory(event.name, event.category)
+                editorWorkProcessor.work(command).collectAndHandleWork()
+            }
+            is TaskEvent.ApplyOneOff -> launchBackgroundWork(BackgroundKey.DATA_ACTION) {
+                val command = EditorWorkCommand.ApplyOneOff(
+                    text = event.text,
+                    category = event.category,
+                    subCategory = event.subCategory,
+                    rememberHome = event.rememberHome,
+                )
+                editorWorkProcessor.work(command).collectAndHandleWork()
+            }
+            is TaskEvent.CreateOneOffHome -> launchBackgroundWork(BackgroundKey.DATA_ACTION) {
+                val command = EditorWorkCommand.CreateOneOffHome(event.text, event.name)
+                editorWorkProcessor.work(command).collectAndHandleWork()
             }
             is TaskEvent.CreateTemplate -> with(state) {
                 if (editModel != null) {
@@ -201,6 +218,18 @@ internal class TaskComposeStore @Inject constructor(
         is TaskAction.UpdateCategories -> currentState.copy(
             categories = action.categories
         )
+        is TaskAction.UpdateOneOffHome -> currentState.copy(
+            oneOffHome = action.home
+        )
+        is TaskAction.SelectCategories -> currentState.copy(
+            editModel = currentState.editModel?.let { model ->
+                model.copy(
+                    mainCategory = action.category,
+                    subCategory = action.subCategory,
+                    note = action.note ?: model.note,
+                )
+            }
+        )
         is TaskAction.UpdateTemplates -> currentState.copy(
             templates = action.templates
         )
@@ -224,7 +253,7 @@ internal class TaskComposeStore @Inject constructor(
     }
 
     enum class BackgroundKey : BackgroundWorkKey {
-        LOAD_MODEL, LOAD_TEMPLATES, LOAD_CATEGORIES, LOAD_SETTINGS, LOAD_UNDEFINED_TASKS, MODIFY_MODEL, DATA_ACTION
+        LOAD_MODEL, LOAD_TEMPLATES, LOAD_CATEGORIES, LOAD_SETTINGS, LOAD_UNDEFINED_TASKS, LOAD_ONE_OFF_HOME, MODIFY_MODEL, DATA_ACTION
     }
 
     class Factory @Inject constructor(

@@ -15,6 +15,8 @@
  */
 package ru.aleshin.features.editor.impl.presentation.ui.task.store
 
+import ru.aleshin.core.domain.entities.categories.OneOffHome
+import ru.aleshin.core.domain.entities.categories.MainCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -74,7 +76,13 @@ private class UnusedCategoriesInteractor : CategoriesInteractor {
 
     override suspend fun fetchCategories(): FlowDomainResult<EditorFailures, List<MainCategoryDetails>> = unused()
 
-    override suspend fun addSubCategory(subCategory: SubCategory): DomainResult<EditorFailures, Unit> = unused()
+    override suspend fun addMainCategory(category: MainCategory): DomainResult<EditorFailures, Long> = unused()
+
+    override suspend fun addSubCategory(subCategory: SubCategory): DomainResult<EditorFailures, Long> = unused()
+
+    override suspend fun fetchOneOffHome(): FlowDomainResult<EditorFailures, OneOffHome?> = unused()
+
+    override suspend fun updateOneOffHome(home: OneOffHome): DomainResult<EditorFailures, Unit> = unused()
 }
 
 private class UnusedUndefinedTasksInteractor : UndefinedTasksInteractor {

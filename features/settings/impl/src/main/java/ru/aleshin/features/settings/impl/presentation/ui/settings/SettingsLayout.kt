@@ -236,6 +236,9 @@ private fun SettingsPrimarySections(
             onUpdateCalendarBehavior = { behavior ->
                 onEvent(SettingsEvent.ChangedTasksSettings(tasksSettings.copy(calendarButtonBehavior = behavior)))
             },
+            categories = state.categories,
+            oneOffHome = state.oneOffHome,
+            onChangeOneOffHome = { onEvent(SettingsEvent.ChangedOneOffHome(it)) },
         )
     }
 }

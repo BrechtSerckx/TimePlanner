@@ -15,6 +15,10 @@
  */
 package ru.aleshin.features.settings.impl.domain.interactors
 
+import ru.aleshin.core.domain.repository.OneOffHomeRepository
+import ru.aleshin.core.domain.entities.categories.OneOffHome
+import ru.aleshin.core.utils.functional.FlowDomainResult
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import ru.aleshin.core.domain.entities.categories.MainCategoryDetails
 import ru.aleshin.core.domain.repository.MainCategoryRepository
@@ -34,10 +38,13 @@ internal interface CategoriesInteractor {
     suspend fun addOrUpdateCategories(categories: List<MainCategoryDetails>): UnitDomainResult<SettingsFailures>
     suspend fun fetchAllCategories(): DomainResult<SettingsFailures, List<MainCategoryDetails>>
     suspend fun deleteAllCategories(): UnitDomainResult<SettingsFailures>
+    suspend fun fetchCategoriesWithOneOffHome(): FlowDomainResult<SettingsFailures, Pair<List<MainCategoryDetails>, OneOffHome?>>
+    suspend fun updateOneOffHome(home: OneOffHome): UnitDomainResult<SettingsFailures>
 
     class Base @Inject constructor(
         private val mainCategoryRepository: MainCategoryRepository,
         private val subCategoryRepository: SubCategoryRepository,
+        private val oneOffHomeRepository: OneOffHomeRepository,
         private val eitherWrapper: SettingsEitherWrapper,
     ) : CategoriesInteractor {
 
@@ -53,6 +60,15 @@ internal interface CategoriesInteractor {
 
         override suspend fun deleteAllCategories() = eitherWrapper.wrap {
             mainCategoryRepository.deleteAllCategories()
+        }
+
+        override suspend fun fetchCategoriesWithOneOffHome() = eitherWrapper.wrapFlow {
+            mainCategoryRepository.fetchAllCategoriesDetails()
+                .combine(oneOffHomeRepository.fetchHome()) { categories, home -> categories to home }
+        }
+
+        override suspend fun updateOneOffHome(home: OneOffHome) = eitherWrapper.wrap {
+            oneOffHomeRepository.updateHome(home)
         }
     }
 }
