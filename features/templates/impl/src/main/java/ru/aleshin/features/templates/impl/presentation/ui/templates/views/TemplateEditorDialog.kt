@@ -80,8 +80,8 @@ internal fun TemplateEditorDialog(
     var isConsiderInStatistics by remember { mutableStateOf(model?.isConsiderInStatistics ?: true) }
     var subCategory by remember { mutableStateOf(model?.subCategory) }
 
-    var startMillis by rememberSaveable { mutableStateOf(model?.startTime?.time ?: midnight()) }
-    var endMillis by rememberSaveable { mutableStateOf(model?.endTime?.time ?: midnight()) }
+    var startMillis by rememberSaveable { mutableStateOf(todayAt(model?.startTime).time) }
+    var endMillis by rememberSaveable { mutableStateOf(todayAt(model?.endTime).time) }
 
     var priority by remember { mutableStateOf(model?.priority ?: TaskPriority.STANDARD) }
 
@@ -152,8 +152,8 @@ internal fun TemplateEditorDialog(
                         false -> TemplatesThemeRes.strings.dialogCreateTitle
                     },
                     onConfirmClick = {
-                        val startTime = todayAt(startMillis)
-                        val endTime = todayAt(endMillis).let { endTime ->
+                        val startTime = Date(startMillis)
+                        val endTime = Date(endMillis).let { endTime ->
                             if (endTime > startTime) endTime else endTime.shiftDay(1)
                         }
                         val template = TemplateUi(
@@ -232,16 +232,9 @@ internal fun TemplateEditorTimeChooser(
     }
 }
 
-private fun midnight() = Calendar.getInstance().setHoursAndMinutes(hour = 0, minute = 0).time.time
-
-/** The hour and minute of [millis], placed on today's date. */
-private fun todayAt(millis: Long): Date {
-    val source = Calendar.getInstance().apply { timeInMillis = millis }
-    return Calendar.getInstance().setHoursAndMinutes(
-        hour = source.get(Calendar.HOUR_OF_DAY),
-        minute = source.get(Calendar.MINUTE),
-    ).time
-}
+private fun todayAt(time: Date?) = Calendar.getInstance()
+    .setHoursAndMinutes(hour = time?.hours ?: 0, minute = time?.minutes ?: 0)
+    .time
 
 @Composable
 internal fun TemplateEditorNotificationChooser(
