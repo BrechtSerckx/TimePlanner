@@ -130,7 +130,7 @@ private fun TaskSinglePaneLayout(
                         subCategory = editModel.subCategory,
                         allCategories = state.categories,
                         note = editModel.note,
-                        isEnabled = editModel.linkedTemplateId == null,
+                        isEnabled = !state.isLockedByTemplate,
                         isError = state.categoryValid is CategoryValidateError.EmptyCategoryError,
                         showNote = true,
                         onEditCategory = { category ->
@@ -156,7 +156,7 @@ private fun TaskSinglePaneLayout(
                         timeRange = editModel.timeRange,
                         duration = editModel.duration,
                         durationPresets = state.durationPresets,
-                        isEnabled = editModel.linkedTemplateId == null,
+                        isEnabled = !state.isLockedByTemplate,
                         isError = state.timeRangeValid is TimeRangeError.DurationError,
                         onTimeRangeChange = { timeRange ->
                             onEvent(TaskEvent.ChangeTime(timeRange))
@@ -171,7 +171,7 @@ private fun TaskSinglePaneLayout(
                     TaskParametersSection(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         parameters = editModel.parameters,
-                        isEnabled = editModel.linkedTemplateId == null,
+                        isEnabled = !state.isLockedByTemplate,
                         onParametersChange = { parameters ->
                             onEvent(TaskEvent.ChangeParameters(parameters))
                         },

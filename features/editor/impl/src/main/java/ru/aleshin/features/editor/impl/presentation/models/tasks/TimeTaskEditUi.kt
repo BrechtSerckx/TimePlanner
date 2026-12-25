@@ -67,6 +67,24 @@ internal data class TimeTaskEditUi(
     }
 }
 
+/**
+ * Drops the template link when something the template defines differs from [previous].
+ * The note is not part of a template, so editing it keeps the link.
+ *
+ * Fields of a linked activity are only editable with auto-unlink on, so this needs no setting check.
+ */
+internal fun TimeTaskEditUi.unlinkTemplateIfChanged(previous: TimeTaskEditUi): TimeTaskEditUi {
+    val isTemplatePartChanged = mainCategory != previous.mainCategory ||
+        subCategory != previous.subCategory ||
+        timeRange != previous.timeRange ||
+        parameters != previous.parameters
+    return if (linkedTemplateId != null && isTemplatePartChanged) {
+        copy(linkedTemplateId = null, isRepeat = false)
+    } else {
+        this
+    }
+}
+
 internal fun TimeTaskUi.convertToEditModel(
     isRepeat: Boolean,
 ) = TimeTaskEditUi(

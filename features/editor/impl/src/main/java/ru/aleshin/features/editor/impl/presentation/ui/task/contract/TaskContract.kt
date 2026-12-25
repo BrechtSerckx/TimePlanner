@@ -49,7 +49,13 @@ internal data class TaskState(
     val durationPresets: List<Long>? = null,
     val timeRangeValid: TimeRangeError? = null,
     val categoryValid: CategoryValidateError? = null,
-) : StoreState
+    val autoUnlinkTemplates: Boolean = false,
+) : StoreState {
+
+    /** A templated activity is read-only until unlinked, unless it unlinks by itself. */
+    val isLockedByTemplate: Boolean
+        get() = editModel?.linkedTemplateId != null && !autoUnlinkTemplates
+}
 
 internal sealed class TaskEvent : StoreEvent {
     data class Init(val input: TaskInput, val isRestore: Boolean) : TaskEvent()
@@ -83,6 +89,7 @@ internal sealed class TaskAction : StoreAction {
     data class UpdateUndefinedTasks(val tasks: List<UndefinedTaskUi>) : TaskAction()
     data class UpdateTemplates(val templates: List<TemplateUi>) : TaskAction()
     data class UpdateDurationPresets(val presets: List<Long>) : TaskAction()
+    data class UpdateAutoUnlinkTemplates(val enabled: Boolean) : TaskAction()
     data class SetValidError(val timeRange: TimeRangeError?, val category: CategoryValidateError?) : TaskAction()
 }
 

@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.settings.impl.di
 
+import ru.aleshin.core.domain.repository.TemplateLinkRepository
 import android.content.Context
 import ru.aleshin.core.domain.repository.GoalHistoryRepository
 import ru.aleshin.core.domain.repository.GoalRepository
@@ -40,6 +41,7 @@ public interface SettingsFeatureDependencies : BaseFeatureDependencies {
     public val goalHistoryRepository: GoalHistoryRepository
     public val themeSettingsRepository: ThemeSettingsRepository
     public val tasksSettingsRepository: TasksSettingsRepository
+    public val templateLinkRepository: TemplateLinkRepository
     public val mainCategoryRepository: MainCategoryRepository
     public val subCategoryRepository: SubCategoryRepository
     public val templatesRepository: TemplatesRepository

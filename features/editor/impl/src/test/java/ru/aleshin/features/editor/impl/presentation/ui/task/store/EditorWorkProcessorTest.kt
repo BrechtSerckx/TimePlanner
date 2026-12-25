@@ -102,6 +102,8 @@ private class UnusedSettingsInteractor : SettingsInteractor {
     override suspend fun fetchTasksSettings(): FlowDomainResult<EditorFailures, TasksSettings> = unused()
 
     override suspend fun updateTasksSettings(settings: TasksSettings): UnitDomainResult<EditorFailures> = unused()
+
+    override suspend fun fetchAutoUnlinkTemplates(): FlowDomainResult<EditorFailures, Boolean> = unused()
 }
 
 private class UnusedDateManager : DateManager {

@@ -15,6 +15,7 @@
  */
 package ru.aleshin.features.settings.impl.presentation.ui.settings.views.sections
 
+import androidx.compose.material3.Switch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,8 @@ internal fun InterfaceSection(
     modifier: Modifier = Modifier,
     calendarButtonBehavior: CalendarButtonBehavior,
     onUpdateCalendarBehavior: (CalendarButtonBehavior) -> Unit,
+    autoUnlinkTemplates: Boolean,
+    onUpdateAutoUnlinkTemplates: (Boolean) -> Unit,
 ) {
     SettingsSection(
         modifier = modifier,
@@ -70,6 +73,46 @@ internal fun InterfaceSection(
             calendarButtonBehavior = calendarButtonBehavior,
             onUpdateCalendarBehavior = onUpdateCalendarBehavior,
         )
+        AutoUnlinkTemplatesChooser(
+            autoUnlinkTemplates = autoUnlinkTemplates,
+            onUpdateAutoUnlinkTemplates = onUpdateAutoUnlinkTemplates,
+        )
+    }
+}
+
+@Composable
+private fun AutoUnlinkTemplatesChooser(
+    modifier: Modifier = Modifier,
+    autoUnlinkTemplates: Boolean,
+    onUpdateAutoUnlinkTemplates: (Boolean) -> Unit,
+) {
+    Surface(
+        onClick = { onUpdateAutoUnlinkTemplates(!autoUnlinkTemplates) },
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 16.dp, horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SettingsItemIcon(
+                icon = SettingsThemeRes.icons.calendar,
+                contentDescription = null,
+            )
+            Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp).weight(1f)) {
+                Text(
+                    text = SettingsThemeRes.strings.autoUnlinkTemplatesTitle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = SettingsThemeRes.strings.autoUnlinkTemplatesDescription,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Switch(checked = autoUnlinkTemplates, onCheckedChange = onUpdateAutoUnlinkTemplates)
+        }
     }
 }
 
